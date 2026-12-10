@@ -71,14 +71,14 @@ th.day{min-width:156px;text-align:center}
  <button class="secondary" id="bulk">Exclude all shown</button>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Category tabs: condition true on ≥80% of the window's days. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
 /* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
 const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
 const SERIES=['EQ','BE','SM','ST'];
-const TABS=[['included','Included'],['hidel','Del % ≥75'],['lodel','Del % <25'],['middel','Del % 25–75'],['excluded','Excluded']];
+const TABS=[['included','Included'],['excluded','Excluded']];
 let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let excluded=new Set(),seriesOn=new Set(SERIES);
 try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]'))}catch{}
@@ -146,7 +146,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let rows=dataset.rows.filter(r=>seriesOn.has(r.series)).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
  let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
  let vwOk=r=>(isNaN(vmin)||(r.latestVwap!=null&&r.latestVwap>=vmin))&&(isNaN(vmax)||(r.latestVwap!=null&&r.latestVwap<=vmax));
- let tabOf=r=>excluded.has(key(r))?'excluded':(r.cat||'included'),counts={};TABS.forEach(([t])=>counts[t]=0);
+ let tabOf=r=>excluded.has(key(r))?'excluded':'included',counts={};TABS.forEach(([t])=>counts[t]=0);
  let dmin=parseFloat($('dp-min').value),dmax=parseFloat($('dp-max').value);
  let dpOk=r=>(isNaN(dmin)||(r.avgDp!=null&&r.avgDp>=dmin))&&(isNaN(dmax)||(r.avgDp!=null&&r.avgDp<=dmax));
  rows=rows.filter(r=>vwOk(r)&&dpOk(r));rows.forEach(r=>counts[tabOf(r)]++);
@@ -171,7 +171,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
    let t=ra==null?'':` title="${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} the 70th-percentile del qty"`;
-   html+=`<td><div class="box ${cl}"${t}>`+(px?`<span class="px" title="High">${fmtP(c[F.high])}</span><span class="px" title="Low">${fmtP(c[F.low])}</span><span class="px" title="Close">${fmtP(c[F.close])}</span>`:'')+`<span class="dq ${ra>1?'up':''}" title="Del qty (lakhs): yellow when above Normal high">${fmtL(c[F.del])}</span><span class="dp ${dc}" title="Del %">${fmtP(dp)}</span><span class="am" title="Del amount (Cr)">${fmtP(amtCr(c))}</span><span class="vw" title="VWAP">${fmtP(c[F.vwap])}</span><span class="nr" title="Normal high: 70th-percentile del qty (L)">${fmtL(r.p70)}</span><span class="nr" title="Normal low: lowest del qty (L)">${fmtL(r.low)}</span></div></td>`}
+   html+=`<td><div class="box ${cl}"${t}>`+(px?`<span class="px" title="High">${fmtP(c[F.high])}</span><span class="px" title="Low">${fmtP(c[F.low])}</span><span class="px" title="Close">${fmtP(c[F.close])}</span>`:'')+`<span class="dq ${ra>1?'up':''}" title="Del qty (lakhs): yellow when above Normal high">${fmtL(c[F.del])}</span><span class="dp ${dc}" title="Del % ${fmtP(dp)}">${dp==null?'–':Math.round(dp)}</span><span class="am" title="Del amount (Cr)">${fmtP(amtCr(c))}</span><span class="vw" title="VWAP">${fmtP(c[F.vwap])}</span><span class="nr" title="Normal high: 70th-percentile del qty (L)">${fmtL(r.p70)}</span><span class="nr" title="Normal low: lowest del qty (L)">${fmtL(r.low)}</span></div></td>`}
   html+='</tr>'}
  if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+5}">Showing first ${cap} of ${list.length}. Narrow with filters.</td></tr>`;
  $('tbody').innerHTML=html;
