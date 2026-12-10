@@ -82,8 +82,8 @@ const SERIES=['EQ','BE','SM','ST'];
 const TABS=[['included','Included'],['excluded','Excluded']];
 let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let excluded=new Set(),seriesOn=new Set(['EQ','BE']);
-try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]'))}catch{}
-let forcedInc=new Set();try{forcedInc=new Set(JSON.parse(localStorage.getItem('delivery-pulse-forced-inc')||'[]'))}catch{}
+try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]').map(k=>k.split('|')[0]))}catch{}
+let forcedInc=new Set();try{forcedInc=new Set(JSON.parse(localStorage.getItem('delivery-pulse-forced-inc')||'[]').map(k=>k.split('|')[0]))}catch{}
 const isExcl=r=>excluded.has(key(r))||(r.lowDel&&!forcedInc.has(key(r)));
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
@@ -94,7 +94,11 @@ function dateLabel(s){if(!s)return'—';let[y,m,d]=s.split('-');return`${d} ${ne
 function isTradingDay(s){let d=new Date(s+'T00:00:00').getDay();return d!==0&&d!==6&&!NSE_HOLIDAYS.includes(s)}
 function amtCr(c){if(c[F.del]!=null&&c[F.vwap]!=null)return c[F.del]*c[F.vwap]/1e7;return c[F.amt]}
 function pct70(sorted){if(!sorted.length)return null;return sorted[Math.max(0,Math.ceil(sorted.length*0.7)-1)]}
-function key(r){return r.symbol+'|'+r.series}
+function key(r){return r.symbol}
+function mergeRows(rows){let m=new Map();for(let r of rows){let g=m.get(r.symbol);if(!g){g={symbol:r.symbol,cells:r.cells.slice(),ser:r.cells.map(c=>c?r.series:null)};m.set(r.symbol,g);continue}
+ r.cells.forEach((c,i)=>{if(c&&(!g.cells[i]||r.series==='EQ')){g.cells[i]=c;g.ser[i]=r.series}})}
+ for(let g of m.values()){let seq=[];for(let s of g.ser)if(s!=null&&seq.at(-1)!==s)seq.push(s);g.series=seq.join('→')||'';}return[...m.values()]}
+
 /* NSE puts '-' in DELIV_QTY / DELIV_PER for BE and ST (trade-for-trade): every trade there is delivery, so use TRD QTY and 100%. */
 function fixTT(ds){for(let r of ds.rows){if(r.series!=='BE'&&r.series!=='ST')continue;for(let c of r.cells){if(c&&c[F.del]==null&&c[F.trd]!=null){c[F.del]=c[F.trd];if(c[F.dper]==null)c[F.dper]=100}}}return ds}
 function showChart(k,ev){let r=visible.find(x=>key(x)===k),tip=$('chart');if(!r){tip.style.display='none';return}
@@ -147,7 +151,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
  let N=+$('days').value,win=trade.slice(-N);curWin=win;
- let rows=dataset.rows.filter(r=>seriesOn.has(r.series)).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
+ let rows=mergeRows(dataset.rows.filter(r=>seriesOn.has(r.series))).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
  let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
  let vwOk=r=>(isNaN(vmin)||(r.latestVwap!=null&&r.latestVwap>=vmin))&&(isNaN(vmax)||(r.latestVwap!=null&&r.latestVwap<=vmax));
  let tabOf=r=>isExcl(r)?'excluded':'included',counts={};TABS.forEach(([t])=>counts[t]=0);
