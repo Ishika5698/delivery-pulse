@@ -72,7 +72,7 @@ th.day{min-width:156px;text-align:center}
  <button class="secondary" id="bulk">Exclude all shown</button>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Stocks with Del qty under 1 L on ≥70% of the window's days go to Excluded automatically. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
@@ -83,6 +83,8 @@ const TABS=[['included','Included'],['excluded','Excluded']];
 let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let excluded=new Set(),seriesOn=new Set(['EQ','BE']);
 try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]'))}catch{}
+let forcedInc=new Set();try{forcedInc=new Set(JSON.parse(localStorage.getItem('delivery-pulse-forced-inc')||'[]'))}catch{}
+const isExcl=r=>excluded.has(key(r))||(r.lowDel&&!forcedInc.has(key(r)));
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
 const F={open:0,high:1,low:2,close:3,vwap:4,trd:5,del:6,dper:7,amt:8};
@@ -130,17 +132,17 @@ document.addEventListener('click',e=>{let menu=$('menu'),b=e.target.closest('.hb
 function analyse(r,win){
  let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean),n=have.length;
  let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
- let amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
+ let tiny=0,amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
  for(let c of cells){if(!c){ratios.push(null);continue}
   let q=c[F.del],ra=(q==null||p70==null)?null:(p70>0?q/p70:(q>0?Infinity:0));ratios.push(ra);if(ra>1)volCnt++;
   let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;if(dp>=75)hi75++;if(dp!=null&&dp<25)lo25++;if(dp!=null&&dp>=25&&dp<75)mid++;
-  if(q!=null&&q<=50e5)sq++;let am=amtCr(c);if(am!=null){amSum+=am;amN++}if(am!=null&&am>=100)big++;
+  if(q!=null&&q<=50e5)sq++;if(q!=null&&q<1e5)tiny++;let am=amtCr(c);if(am!=null){amSum+=am;amN++}if(am!=null&&am>=100)big++;
   let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
  let lastC=[...cells].reverse().find(Boolean),close=lastC?.[F.close]??lastC?.[F.vwap];
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
  let need=n?n*0.8:Infinity,cat=n===0?null:hi75>=need?'hidel':lo25>=need?'lodel':mid>=need?'middel':null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,lowDel:n>0&&tiny>=n*0.7,p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
@@ -148,7 +150,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let rows=dataset.rows.filter(r=>seriesOn.has(r.series)).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
  let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
  let vwOk=r=>(isNaN(vmin)||(r.latestVwap!=null&&r.latestVwap>=vmin))&&(isNaN(vmax)||(r.latestVwap!=null&&r.latestVwap<=vmax));
- let tabOf=r=>excluded.has(key(r))?'excluded':'included',counts={};TABS.forEach(([t])=>counts[t]=0);
+ let tabOf=r=>isExcl(r)?'excluded':'included',counts={};TABS.forEach(([t])=>counts[t]=0);
  let dmin=parseFloat($('dp-min').value),dmax=parseFloat($('dp-max').value);
  let dpOk=r=>(isNaN(dmin)||(r.avgDp!=null&&r.avgDp>=dmin))&&(isNaN(dmax)||(r.avgDp!=null&&r.avgDp<=dmax));
  let amn=parseFloat($('am-min').value),amx=parseFloat($('am-max').value);
@@ -171,7 +173,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let html='',cap=Math.min(list.length,1500);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
-  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="inc"><input type="checkbox" data-k="${k}" ${excluded.has(k)?'':'checked'}></td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
+  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="inc"><input type="checkbox" data-k="${k}" data-low="${r.lowDel?1:''}" ${isExcl(r)?'':'checked'} title="${r.lowDel?'Auto-excluded: Del qty under 1 L on ≥70% of days':''}"></td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
    let t=ra==null?'':` title="${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} the 70th-percentile del qty"`;
@@ -179,7 +181,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
   html+='</tr>'}
  if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+5}">Showing first ${cap} of ${list.length}. Narrow with filters.</td></tr>`;
  $('tbody').innerHTML=html;
- document.querySelectorAll('td.inc input').forEach(el=>el.onchange=()=>{el.checked?excluded.delete(el.dataset.k):excluded.add(el.dataset.k);save('delivery-pulse-excluded',[...excluded]);render()});
+ document.querySelectorAll('td.inc input').forEach(el=>el.onchange=()=>{let k=el.dataset.k;if(el.checked){excluded.delete(k);if(el.dataset.low)forcedInc.add(k)}else{excluded.add(k);forcedInc.delete(k)}save('delivery-pulse-excluded',[...excluded]);save('delivery-pulse-forced-inc',[...forcedInc]);render()});
  status()}
 function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.status||'')+(dataset.updated?' · updated '+new Date(dataset.updated).toLocaleString('en-IN'):'');s.classList.toggle('watch-error',/Import issue|unavailable|not connected/i.test(w.status||''));if(document.activeElement!==$('watch-path'))$('watch-path').value=w.path||''}
 async function load(){try{let r=await fetch('data.json?t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);dataset=fixTT(await r.json());render()}catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}}
@@ -188,7 +190,7 @@ function connect_unused(){let s=$('watch-status');s.textContent='Connecting…';
 $('menu-min').addEventListener('change',()=>{colMin[menuCol]=+$('menu-min').value;render()});
 $('sort').addEventListener('change',()=>{colSort=null});
 ['sort','days','filter-above','show-px'].forEach(id=>$(id).addEventListener('change',render));
-$('bulk').onclick=()=>{visible.forEach(r=>activeTab==='excluded'?excluded.delete(key(r)):excluded.add(key(r)));save('delivery-pulse-excluded',[...excluded]);render()};
+$('bulk').onclick=()=>{visible.forEach(r=>{let k=key(r);if(activeTab==='excluded'){excluded.delete(k);if(r.lowDel)forcedInc.add(k)}else{excluded.add(k);forcedInc.delete(k)}});save('delivery-pulse-excluded',[...excluded]);save('delivery-pulse-forced-inc',[...forcedInc]);render()};
 $('refresh').onclick=load;
 seriesUI();load();setInterval(load,300000);
 </script></body></html>
