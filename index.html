@@ -110,9 +110,9 @@ function showChart(k,ev){let r=visible.find(x=>key(x)===k),tip=$('chart');if(!r)
  let step=Math.ceil(n/8);pts.forEach((p,j)=>{if(j%step===0||(j===n-1&&(n-1)%step>=step/2))s+=`<text x="${x(j)}" y="${H-B+14}" text-anchor="middle" fill="#6f7d74">${p.d}</text>`});
  s+=`<text x="${L}" y="12" fill="#6b3fa0" font-weight="700">— VWAP (₹)</text><text x="${L+iw}" y="12" text-anchor="end" fill="#1d5fbf" font-weight="700">▮ Amt (Cr)</text></svg>`;
  tip.innerHTML=`<div class="ch-t">${r.symbol} <span>${r.series} · last ${n} trading days</span></div>`+s;tip.style.display='block';
- let px=Math.min(ev.clientX+6,innerWidth-W-30),py=Math.min(ev.clientY+4,innerHeight-H-50);tip.style.left=Math.max(8,px)+'px';tip.style.top=Math.max(8,py)+'px'}
+ let cell=ev.target.closest('td.stk')?.getBoundingClientRect(),px=cell?cell.right+4:ev.clientX+6,py=Math.min(cell?cell.top:ev.clientY,innerHeight-H-50);if(px>innerWidth-W-30)px=innerWidth-W-30;tip.style.left=Math.max(8,px)+'px';tip.style.top=Math.max(8,py)+'px'}
 function dataLabel2(j){return dateLabel(dataset.dates[curWin[j]])}
-let chartKey=null,chartHide=null;const keepChart=()=>{clearTimeout(chartHide)},dropChart=()=>{clearTimeout(chartHide);chartHide=setTimeout(()=>{$('chart').style.display='none';chartKey=null},350)};
+let chartKey=null,chartHide=null;const keepChart=()=>{clearTimeout(chartHide)},dropChart=()=>{clearTimeout(chartHide);chartHide=setTimeout(()=>{let c=$('chart'),b=chartKey&&document.querySelector('td.stk b:hover');if(c.matches(':hover')||b)return;c.style.display='none';chartKey=null},500)};
 document.addEventListener('mouseover',e=>{let b=e.target.closest('td.stk b');if(b){keepChart();if(chartKey!==b.dataset.k){chartKey=b.dataset.k;showChart(b.dataset.k,e)}}});
 document.addEventListener('mouseout',e=>{if(e.target.closest('td.stk b'))dropChart()});
 $('chart').addEventListener('mouseenter',keepChart);$('chart').addEventListener('mouseleave',dropChart);
