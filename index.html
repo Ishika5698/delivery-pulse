@@ -1,0 +1,190 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delivery Pulse</title><style>
+:root{--ink:#14221c;--muted:#6f7d74;--line:#e2e9e4;--paper:#f4f7f4;--white:#fff;--green:#1a6b43;--shadow:0 4px 16px #163b240d}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{display:flex;flex-direction:column;height:100vh;padding:12px 16px;gap:10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}.mark{width:32px;height:32px;border-radius:9px;background:#163e2d;color:#fff;display:grid;place-items:center;font-weight:800}
+.brand h1{font-size:16px;margin:0}.brand small{color:var(--muted);font-size:11px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:5px 12px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat strong{font-size:15px}
+button{border:0;border-radius:8px;background:#183f2d;color:#fff;padding:8px 12px;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}button:hover{background:#24563d}button:disabled{opacity:.45;cursor:default}
+.secondary{background:#eef4ef;color:#214630;border:1px solid var(--line)}.secondary:hover{background:#e1ece4}
+.source{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.source strong{font-size:12px}.input{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;outline:none;background:#fff}.input:focus{border-color:#68a77e}
+#watch-path{flex:1;min-width:240px}#watch-status{font-size:11px;color:var(--muted)}.watch-error{color:#a13530!important;font-weight:600}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.group{display:flex;align-items:center;gap:6px}.label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;padding:6px 12px 0;border-bottom:1px solid var(--line)}.tab{background:transparent;color:#6c7b70;border-radius:7px 7px 0 0;padding:7px 11px;border-bottom:2px solid transparent}.tab:hover{background:#f1f6f2;color:#173f2d}.tab.active{background:#e3f0e7;color:#173f2d;border-bottom-color:#28794a}.tab span{margin-left:4px;font-variant-numeric:tabular-nums;opacity:.8}
+.check{display:inline-flex;gap:5px;align-items:center;font-size:11px;color:#46564b}.check input{accent-color:#257348}
+.spacer{flex:1}.num{width:80px}
+.dd{position:relative}.dd>summary{list-style:none;cursor:pointer}.dd>summary::-webkit-details-marker{display:none}.dd-body{position:absolute;z-index:40;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #163b2425;padding:6px 10px;min-width:150px}.dd-body label{display:flex;gap:7px;align-items:center;padding:4px 0;font-size:12px}
+.legend{display:flex;gap:4px;flex-wrap:wrap;font-size:9.5px;max-width:330px}.legend i{font-style:normal;padding:1px 6px;border-radius:4px}
+.scroll{flex:1;min-height:0;overflow:auto}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;z-index:2;background:#f6f9f6;color:#5b6a60;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:750;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.15}
+th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:150px;max-width:150px;text-align:left;border-right:1px solid var(--line)}
+th.rp,td.rp{position:sticky;left:150px;z-index:1;background:#fff;min-width:56px;max-width:56px;text-align:center;font-size:11px;font-weight:700}
+th.inc,td.inc{position:sticky;left:206px;z-index:1;background:#fff;min-width:38px;max-width:38px;text-align:center}
+th.cnt,td.cnt{position:sticky;z-index:1;background:#fff;min-width:62px;max-width:62px;text-align:center}td.cnt{font-weight:750;font-size:13px}td.cnt.hot{color:var(--green)}
+th.c1,td.c1{left:244px}th.c2,td.c2{left:306px;border-right:1px solid var(--line)}
+
+thead th.stk,thead th.rp,thead th.inc,thead th.cnt{z-index:3;background:#f6f9f6}
+tbody td{border-bottom:1px solid #edf1ed;padding:3px 4px;vertical-align:middle}tbody tr:hover td{background:#fafcfa}
+td.stk b{display:block;font-size:12px;cursor:pointer}td.stk b:hover{text-decoration:underline}td.stk .meta{font-size:10px;color:var(--muted)}td.stk .ser{display:inline-block;font-size:9px;font-weight:700;background:#eef4ef;color:#2a5a3d;border-radius:4px;padding:0 4px;margin-right:4px}
+.inc input{accent-color:#257348}
+.hbtn{background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:10px;margin-top:3px}.hbtn.on{background:#183f2d;color:#fff}
+.menu{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #163b2425;padding:6px;width:190px;display:none}.menu button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);padding:7px 9px;font-weight:500}.menu button:hover{background:#f1f6f2}.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}.menu label{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font-size:12px}
+th.day{min-width:156px;text-align:center}
+.box{display:grid;grid-template-columns:repeat(3,1fr);width:156px;border:1px solid #e6ece7;border-left:4px solid #e6ece7;border-radius:5px;overflow:hidden;font-size:10.5px}
+.box span{padding:1px 4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #f2f4f2}
+.box{border:1px solid #c9d3cc}.box span{border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;padding:2px 4px}.box span:nth-child(3n){border-right:0}.box span:nth-last-child(-n+3){border-bottom:0}
+.box.high{border-left-color:#7ccf95}.box.very-high{border-left-color:#1f8a4c}
+.box .dq{background:#fff;font-weight:700;color:#14221c}.box .dq.up{background:#ffe066;color:#5a4500}.box .dp{color:#444}.box .dp.y60{background:#ffe066;font-weight:700}.box .dp.y40{background:#fff4c2}
+.box .am{background:#eaf2ff;color:#1d5fbf}.box .vw{background:#f3ecfb;color:#6b3fa0}.box .px{color:#555;background:#fafafa}.box .nr{color:#3d5a48;background:#eef6f0}
+.key{display:grid;grid-template-columns:repeat(3,auto);border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:9.5px;font-weight:650}.key span{padding:2px 6px;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;white-space:nowrap}.key span:nth-child(3n){border-right:0}.key span:nth-last-child(-n+3){border-bottom:0}
+.box.missing{color:#c3cbc5;display:block;text-align:center;padding:10px 0;border-style:dashed}
+.chart{position:fixed;z-index:60;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #163b2433;padding:8px 10px;pointer-events:none}.ch-t{font-weight:750;font-size:12px;margin-bottom:2px}.ch-t span{font-weight:500;color:var(--muted);font-size:10.5px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:10.5px}
+@media(max-width:720px){.app{height:auto;min-height:100vh}.panel{min-height:70vh}}
+</style></head><body><main class="app">
+<header class="top"><div class="brand"><div class="mark">D</div><div><h1>Delivery Pulse</h1><small>NSE daily delivery monitor</small></div></div>
+<div class="stat"><span>Trading days in window</span><strong id="dates-count">—</strong></div>
+<div class="stat"><span>Stocks shown</span><strong id="stocks-count">—</strong></div>
+<div class="stat"><span>Latest session</span><strong id="latest-date">—</strong></div>
+<div class="stat"><span>Window starts</span><strong id="oldest-date">—</strong></div>
+<div class="key" title="What each cell in a day box shows"><span style="background:#fafafa;color:#888">High*</span><span style="background:#fafafa;color:#888">Low*</span><span style="background:#fafafa;color:#888">Close*</span><span style="background:#fff;color:#14221c">Del qty (L)</span><span style="background:#fff4c2">Del %</span><span style="background:#eaf2ff;color:#1d5fbf">Amt (Cr)</span><span style="background:#f3ecfb;color:#6b3fa0">VWAP</span><span style="background:#eef6f0;color:#3d5a48">Normal high (L)</span><span style="background:#eef6f0;color:#3d5a48">Normal low (L)</span></div>
+<div class="legend"><i style="background:#ffe066;color:#5a4500">Del qty above normal high</i><i style="background:#ffe066">Del % ≥60</i><i style="background:#fff4c2">Del % 40–60</i><i style="background:#eaf2ff;color:#1d5fbf">Del amt (Cr)</i><i style="background:#f3ecfb;color:#6b3fa0">VWAP</i><i style="background:#eef6f0;color:#3d5a48">Normal high · low (L)</i><i style="color:#888">* High/Low/Close: tick the box</i></div>
+</header>
+<section class="source"><strong>Data</strong><span id="watch-status">Loading…</span><span class="spacer"></span><input id="watch-path" type="hidden"><button type="button" id="refresh" class="secondary">Refresh</button></section>
+<section class="panel">
+<div class="tabs" id="tabs"></div>
+<div class="toolbar">
+ <details class="dd" id="series-dd"><summary class="input" id="series-label">Series: All ▾</summary><div class="dd-body" id="series-body"></div></details>
+ <div class="group"><span class="label">Days</span><select id="days" class="input"><option>10</option><option selected>20</option><option>30</option><option>40</option><option>50</option><option>60</option></select></div>
+ <div class="group"><span class="label">VWAP from</span><input id="vw-min" class="input num" type="number" min="0" placeholder="min" value="10"><span class="label">to</span><input id="vw-max" class="input num" type="number" min="0" placeholder="max" value="250"></div>
+ <div class="group" title="Average Del % over the selected days"><span class="label">Del % from</span><input id="dp-min" class="input num" type="number" min="0" max="100" value="30"><span class="label">to</span><input id="dp-max" class="input num" type="number" min="0" max="100" value="70"></div>
+ <select id="sort" class="input"><option value="symbol">Symbol A–Z</option><option value="surge">Latest vs normal ↓</option><option value="latest">Latest del qty ↓</option><option value="rp">Range % ↓</option></select>
+ <label class="check"><input type="checkbox" id="filter-above">Latest above normal</label>
+ <label class="check"><input type="checkbox" id="show-px">Show High / Low / Close</label>
+ <span class="spacer"></span>
+ <button class="secondary" id="bulk">Exclude all shown</button>
+</div>
+<div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Category tabs: condition true on ≥80% of the window's days. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+</section></main>
+<div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
+<script>
+/* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
+const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
+const SERIES=['EQ','BE','SM','ST'];
+const TABS=[['included','Included'],['hidel','Del % ≥75'],['lodel','Del % <25'],['middel','Del % 25–75'],['excluded','Excluded']];
+let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
+let excluded=new Set(),seriesOn=new Set(SERIES);
+try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]'))}catch{}
+try{let s=JSON.parse(localStorage.getItem('delivery-pulse-series-multi')||'null');if(Array.isArray(s))seriesOn=new Set(s.filter(x=>SERIES.includes(x)))}catch{}
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const $=id=>document.getElementById(id);
+const F={open:0,high:1,low:2,close:3,vwap:4,trd:5,del:6,dper:7,amt:8};
+const n2=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}),n0=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
+const fmtP=v=>v==null?'–':n2.format(v),fmtL=v=>v==null?'–':n2.format(v/1e5);
+function dateLabel(s){if(!s)return'—';let[y,m,d]=s.split('-');return`${d} ${new Date(+y,+m-1,+d).toLocaleString('en',{month:'short'})}`}
+function isTradingDay(s){let d=new Date(s+'T00:00:00').getDay();return d!==0&&d!==6&&!NSE_HOLIDAYS.includes(s)}
+function amtCr(c){if(c[F.del]!=null&&c[F.vwap]!=null)return c[F.del]*c[F.vwap]/1e7;return c[F.amt]}
+function pct70(sorted){if(!sorted.length)return null;return sorted[Math.max(0,Math.ceil(sorted.length*0.7)-1)]}
+function key(r){return r.symbol+'|'+r.series}
+/* NSE puts '-' in DELIV_QTY / DELIV_PER for BE and ST (trade-for-trade): every trade there is delivery, so use TRD QTY and 100%. */
+function fixTT(ds){for(let r of ds.rows){if(r.series!=='BE'&&r.series!=='ST')continue;for(let c of r.cells){if(c&&c[F.del]==null&&c[F.trd]!=null){c[F.del]=c[F.trd];if(c[F.dper]==null)c[F.dper]=100}}}return ds}
+function showChart(k,ev){let r=visible.find(x=>key(x)===k),tip=$('chart');if(!r){tip.style.display='none';return}
+ let pts=r.cells.map((c,j)=>({d:dataLabel2(j),v:c?.[F.vwap]??null,a:c?amtCr(c):null}));
+ let W=420,H=190,L=44,R=44,T=22,B=34,iw=W-L-R,ih=H-T-B,n=pts.length||1,bw=Math.max(2,iw/n*0.6);
+ let vs=pts.map(p=>p.v).filter(v=>v!=null),as=pts.map(p=>p.a).filter(v=>v!=null);
+ let vmin=Math.min(...vs),vmax=Math.max(...vs);if(!vs.length){vmin=0;vmax=1}if(vmax===vmin){vmax+=1;vmin-=1}
+ let amax=as.length?Math.max(...as):1;if(amax<=0)amax=1;
+ let x=j=>L+iw*(j+0.5)/n,yv=v=>T+ih*(1-(v-vmin)/(vmax-vmin)),ya=a=>T+ih*(1-a/amax);
+ let s=`<svg width="${W}" height="${H}" font-size="9" font-family="-apple-system,sans-serif">`;
+ for(let g=0;g<=4;g++){let y=T+ih*g/4;s+=`<line x1="${L}" x2="${L+iw}" y1="${y}" y2="${y}" stroke="#edf1ed"/><text x="${L-4}" y="${y+3}" text-anchor="end" fill="#6b3fa0">${n2.format(vmax-(vmax-vmin)*g/4)}</text><text x="${L+iw+4}" y="${y+3}" fill="#1d5fbf">${n2.format(amax*(1-g/4))}</text>`}
+ pts.forEach((p,j)=>{if(p.a!=null)s+=`<rect x="${x(j)-bw/2}" y="${ya(p.a)}" width="${bw}" height="${T+ih-ya(p.a)}" fill="#9cc0f2"><title>${p.d}: ₹${n2.format(p.a)} Cr</title></rect>`});
+ let path='';pts.forEach((p,j)=>{if(p.v!=null)path+=(path?'L':'M')+x(j).toFixed(1)+' '+yv(p.v).toFixed(1)});
+ s+=`<path d="${path}" fill="none" stroke="#6b3fa0" stroke-width="1.8"/>`;
+ pts.forEach((p,j)=>{if(p.v!=null)s+=`<circle cx="${x(j)}" cy="${yv(p.v)}" r="2" fill="#6b3fa0"><title>${p.d}: VWAP ₹${n2.format(p.v)}</title></circle>`});
+ let step=Math.ceil(n/8);pts.forEach((p,j)=>{if(j%step===0||(j===n-1&&(n-1)%step>=step/2))s+=`<text x="${x(j)}" y="${H-B+14}" text-anchor="middle" fill="#6f7d74">${p.d}</text>`});
+ s+=`<text x="${L}" y="12" fill="#6b3fa0" font-weight="700">— VWAP (₹)</text><text x="${L+iw}" y="12" text-anchor="end" fill="#1d5fbf" font-weight="700">▮ Amt (Cr)</text></svg>`;
+ tip.innerHTML=`<div class="ch-t">${r.symbol} <span>${r.series} · last ${n} trading days</span></div>`+s;tip.style.display='block';
+ let px=Math.min(ev.clientX+16,innerWidth-W-30),py=Math.min(ev.clientY+12,innerHeight-H-50);tip.style.left=Math.max(8,px)+'px';tip.style.top=Math.max(8,py)+'px'}
+function dataLabel2(j){return dateLabel(dataset.dates[curWin[j]])}
+document.addEventListener('mouseover',e=>{let b=e.target.closest('td.stk b');if(b)showChart(b.dataset.k,e)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('td.stk b'))$('chart').style.display='none'});
+function seriesUI(){$('series-body').innerHTML=SERIES.map(s=>`<label><input type="checkbox" value="${s}" ${seriesOn.has(s)?'checked':''}> ${s}</label>`).join('');
+ $('series-label').textContent='Series: '+(seriesOn.size===SERIES.length?'All':seriesOn.size?[...seriesOn].join(', '):'none')+' ▾';
+ $('series-body').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?seriesOn.add(i.value):seriesOn.delete(i.value);save('delivery-pulse-series-multi',[...seriesOn]);seriesUI();render()})}
+function hb(c){let on=colMin[c]>0||colSort?.col===c,t=(colSort?.col===c?(colSort.dir==='asc'?'↑':'↓'):'')+(colMin[c]>0?' ≥'+colMin[c]:'');return `<button class="hbtn ${on?'on':''}" data-col="${c}">${t||'▾'}</button>`}
+document.addEventListener('click',e=>{let menu=$('menu'),b=e.target.closest('.hbtn');
+ if(b){menuCol=b.dataset.col;let r=b.getBoundingClientRect();menu.style.left=Math.min(r.left,innerWidth-200)+'px';menu.style.top=(r.bottom+4)+'px';$('menu-min').value=String(colMin[menuCol]);menu.style.display='block';return}
+ let a=e.target.closest('#menu button');if(a){let x=a.dataset.a;if(x==='clear'){colMin[menuCol]=0;if(colSort?.col===menuCol)colSort=null}else colSort={col:menuCol,dir:x};menu.style.display='none';render();return}
+ if(!e.target.closest('#menu'))menu.style.display='none';
+ if(!e.target.closest('#series-dd'))$('series-dd').open=false;
+ let s=e.target.closest('td.stk b');if(s){let k=s.dataset.k;expanded.has(k)?expanded.delete(k):expanded.add(k);render()}});
+function analyse(r,win){
+ let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean),n=have.length;
+ let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
+ let dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
+ for(let c of cells){if(!c){ratios.push(null);continue}
+  let q=c[F.del],ra=(q==null||p70==null)?null:(p70>0?q/p70:(q>0?Infinity:0));ratios.push(ra);if(ra>1)volCnt++;
+  let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;if(dp>=75)hi75++;if(dp!=null&&dp<25)lo25++;if(dp!=null&&dp>=25&&dp<75)mid++;
+  if(q!=null&&q<=50e5)sq++;let am=amtCr(c);if(am!=null&&am>=100)big++;
+  let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
+ let lastC=[...cells].reverse().find(Boolean),close=lastC?.[F.close]??lastC?.[F.vwap];
+ let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
+ let need=n?n*0.8:Infinity,cat=n===0?null:hi75>=need?'hidel':lo25>=need?'lodel':mid>=need?'middel':null;
+ let lr=[...ratios].reverse().find(x=>x!=null);
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+function render(){if(!dataset)return;let all=dataset.dates;
+ let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
+ if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
+ let N=+$('days').value,win=trade.slice(-N);curWin=win;
+ let rows=dataset.rows.filter(r=>seriesOn.has(r.series)).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
+ let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
+ let vwOk=r=>(isNaN(vmin)||(r.latestVwap!=null&&r.latestVwap>=vmin))&&(isNaN(vmax)||(r.latestVwap!=null&&r.latestVwap<=vmax));
+ let tabOf=r=>excluded.has(key(r))?'excluded':(r.cat||'included'),counts={};TABS.forEach(([t])=>counts[t]=0);
+ let dmin=parseFloat($('dp-min').value),dmax=parseFloat($('dp-max').value);
+ let dpOk=r=>(isNaN(dmin)||(r.avgDp!=null&&r.avgDp>=dmin))&&(isNaN(dmax)||(r.avgDp!=null&&r.avgDp<=dmax));
+ rows=rows.filter(r=>vwOk(r)&&dpOk(r));rows.forEach(r=>counts[tabOf(r)]++);
+ let above=$('filter-above').checked;
+ let list=rows.filter(r=>tabOf(r)===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
+ let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,rp:r=>r.rngPct??-1}[m];
+ if(colSort){let f=colSort.col,d=colSort.dir==='asc'?1:-1;list.sort((a,b)=>d*((a[f]??-1)-(b[f]??-1))||a.symbol.localeCompare(b.symbol))}else list.sort((a,b)=>(by?(by(b)-by(a)):0)||a.symbol.localeCompare(b.symbol));
+ visible=list;
+ $('tabs').innerHTML=TABS.map(([t,l])=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${l}<span>${counts[t]}</span></button>`).join('');
+ $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;render()});
+ $('dates-count').textContent=win.length;$('stocks-count').textContent=n0.format(list.length);$('latest-date').textContent=dateLabel(all[win.at(-1)]);$('oldest-date').textContent=dateLabel(all[win[0]]);
+ $('bulk').textContent=activeTab==='excluded'?'Include all shown':'Exclude all shown';$('bulk').disabled=!list.length;
+ let hidden=dataset.rows.filter(r=>!SERIES.includes(r.series)).length;
+ $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
+ let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
+ $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="inc">Inc</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
+ if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+5}">No stocks in this tab match.${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
+ let html='',cap=Math.min(list.length,1500);
+ for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
+  let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
+  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="inc"><input type="checkbox" data-k="${k}" ${excluded.has(k)?'':'checked'}></td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
+  for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
+   let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
+   let t=ra==null?'':` title="${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} the 70th-percentile del qty"`;
+   html+=`<td><div class="box ${cl}"${t}>`+(px?`<span class="px" title="High">${fmtP(c[F.high])}</span><span class="px" title="Low">${fmtP(c[F.low])}</span><span class="px" title="Close">${fmtP(c[F.close])}</span>`:'')+`<span class="dq ${ra>1?'up':''}" title="Del qty (lakhs): yellow when above Normal high">${fmtL(c[F.del])}</span><span class="dp ${dc}" title="Del %">${fmtP(dp)}</span><span class="am" title="Del amount (Cr)">${fmtP(amtCr(c))}</span><span class="vw" title="VWAP">${fmtP(c[F.vwap])}</span><span class="nr" title="Normal high: 70th-percentile del qty (L)">${fmtL(r.p70)}</span><span class="nr" title="Normal low: lowest del qty (L)">${fmtL(r.low)}</span></div></td>`}
+  html+='</tr>'}
+ if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+5}">Showing first ${cap} of ${list.length}. Narrow with filters.</td></tr>`;
+ $('tbody').innerHTML=html;
+ document.querySelectorAll('td.inc input').forEach(el=>el.onchange=()=>{el.checked?excluded.delete(el.dataset.k):excluded.add(el.dataset.k);save('delivery-pulse-excluded',[...excluded]);render()});
+ status()}
+function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.status||'')+(dataset.updated?' · updated '+new Date(dataset.updated).toLocaleString('en-IN'):'');s.classList.toggle('watch-error',/Import issue|unavailable|not connected/i.test(w.status||''));if(document.activeElement!==$('watch-path'))$('watch-path').value=w.path||''}
+async function load(){try{let r=await fetch('data.json?t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);dataset=fixTT(await r.json());render()}catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}}
+function connect_unused(){let s=$('watch-status');s.textContent='Connecting…';s.classList.remove('watch-error');google.script.run.withSuccessHandler(n=>{s.textContent='Connected to "'+n+'" · loading files…';load()}).withFailureHandler(e=>{s.textContent=e.message;s.classList.add('watch-error')}).setFolder($('watch-path').value)}
+['vw-min','vw-max','dp-min','dp-max'].forEach(id=>$(id).addEventListener('input',render));
+$('menu-min').addEventListener('change',()=>{colMin[menuCol]=+$('menu-min').value;render()});
+$('sort').addEventListener('change',()=>{colSort=null});
+['sort','days','filter-above','show-px'].forEach(id=>$(id).addEventListener('change',render));
+$('bulk').onclick=()=>{visible.forEach(r=>activeTab==='excluded'?excluded.delete(key(r)):excluded.add(key(r)));save('delivery-pulse-excluded',[...excluded]);render()};
+$('refresh').onclick=load;
+seriesUI();load();setInterval(load,300000);
+</script></body></html>
