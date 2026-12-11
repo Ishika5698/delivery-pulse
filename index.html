@@ -24,9 +24,9 @@ table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-num
 thead th{position:sticky;top:0;z-index:2;background:#f6f9f6;color:#5b6a60;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:750;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.15}
 th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:150px;max-width:150px;text-align:left;border-right:1px solid var(--line)}
 th.rp,td.rp{position:sticky;left:150px;z-index:1;background:#fff;min-width:56px;max-width:56px;text-align:center;font-size:11px;font-weight:700}
-th.inc,td.inc{position:sticky;left:206px;z-index:1;background:#fff;min-width:38px;max-width:38px;text-align:center}
+th.inc,td.inc{display:none;position:sticky;left:206px;z-index:1;background:#fff;min-width:38px;max-width:38px;text-align:center}
 th.cnt,td.cnt{position:sticky;z-index:1;background:#fff;min-width:62px;max-width:62px;text-align:center}td.cnt{font-weight:750;font-size:13px}td.cnt.hot{color:var(--green)}
-th.c1,td.c1{left:244px}th.c2,td.c2{left:306px;border-right:1px solid var(--line)}
+th.c1,td.c1{left:206px}th.c2,td.c2{left:268px;border-right:1px solid var(--line)}
 
 thead th.stk,thead th.rp,thead th.inc,thead th.cnt{z-index:3;background:#f6f9f6}
 tbody td{border-bottom:1px solid #edf1ed;padding:3px 4px;vertical-align:middle}tbody tr:hover td{background:#fafcfa}
@@ -40,7 +40,7 @@ th.day{min-width:156px;text-align:center}
 .box{border:1px solid #c9d3cc}.box span{border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;padding:2px 4px}.box span:nth-child(3n){border-right:0}.box span:nth-last-child(-n+3){border-bottom:0}
 .box.high{border-left-color:#7ccf95}.box.very-high{border-left-color:#1f8a4c}
 .box .dq{background:#fff;font-weight:700;color:#14221c}.box .dq.up{background:#ffe066;color:#5a4500}.box .dp{color:#444}.box .dp.y60{background:#ffe066;font-weight:700}.box .dp.y40{background:#fff4c2}
-.box .am{background:#eaf2ff;color:#1d5fbf;font-weight:700}.box .vw{background:#f3ecfb;color:#6b3fa0;font-weight:700}.box .px{color:#555;background:#fafafa}.box .nr{color:#3d5a48;background:#eef6f0}
+.box .am{background:#eaf2ff;color:#1d5fbf;font-weight:700}.box .vw{background:#f3ecfb;color:#6b3fa0;font-weight:700}.box .px{color:#555;background:#fafafa}.box .nr{color:#3d5a48;background:#fff}
 .key{display:grid;grid-template-columns:repeat(3,auto);border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:9.5px;font-weight:650}.key span{padding:2px 6px;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;white-space:nowrap}.key span:nth-child(3n){border-right:0}.key span:nth-last-child(-n+3){border-bottom:0}
 .box.missing{color:#c3cbc5;display:block;text-align:center;padding:10px 0;border-style:dashed}
 .chart{position:fixed;z-index:60;display:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #163b2433;padding:8px 10px}.ch-t{font-weight:750;font-size:12px;margin-bottom:2px}.ch-t span{font-weight:500;color:var(--muted);font-size:10.5px}
@@ -53,8 +53,8 @@ th.day{min-width:156px;text-align:center}
 <div class="stat"><span>Stocks shown</span><strong id="stocks-count">—</strong></div>
 <div class="stat"><span>Latest session</span><strong id="latest-date">—</strong></div>
 <div class="stat"><span>Window starts</span><strong id="oldest-date">—</strong></div>
-<div class="key" title="What each cell in a day box shows"><span style="background:#fafafa;color:#888">High*</span><span style="background:#fafafa;color:#888">Low*</span><span style="background:#fafafa;color:#888">Close*</span><span style="background:#fff;color:#14221c">Del qty (L)</span><span style="background:#fff4c2">Del %</span><span style="background:#eaf2ff;color:#1d5fbf">Amt (Cr)</span><span style="background:#f3ecfb;color:#6b3fa0">VWAP</span><span style="background:#eef6f0;color:#3d5a48">Normal high (L)</span><span style="background:#eef6f0;color:#3d5a48">Normal low (L)</span></div>
-<div class="legend"><i style="background:#ffe066;color:#5a4500">Del qty above normal high</i><i style="background:#ffe066">Del % ≥60</i><i style="background:#fff4c2">Del % 40–60</i><i style="background:#eaf2ff;color:#1d5fbf">Del amt (Cr)</i><i style="background:#f3ecfb;color:#6b3fa0">VWAP</i><i style="background:#eef6f0;color:#3d5a48">Normal high · low (L)</i><i style="color:#888">* High/Low/Close: tick the box</i></div>
+<div class="key" title="What each cell in a day box shows"><span style="background:#fafafa;color:#888">High*</span><span style="background:#fafafa;color:#888">Low*</span><span style="background:#fafafa;color:#888">Close*</span><span style="background:#fff;color:#14221c">Del qty (L)</span><span style="background:#fff4c2">Del %</span><span style="background:#eaf2ff;color:#1d5fbf">Amt (Cr)</span><span style="background:#f3ecfb;color:#6b3fa0">VWAP</span><span style="background:#fff;color:#3d5a48">Normal high (L)</span><span style="background:#fff;color:#3d5a48">Normal low (L)</span></div>
+<div class="legend"><i style="background:#ffe066;color:#5a4500">Del qty above normal high</i><i style="background:#ffe066">Del % ≥60</i><i style="background:#fff4c2">Del % 40–60</i><i style="background:#eaf2ff;color:#1d5fbf">Del amt (Cr)</i><i style="background:#f3ecfb;color:#6b3fa0">VWAP</i><i style="background:#fff;color:#3d5a48">Normal high · low (L)</i><i style="color:#888">* High/Low/Close: tick the box</i></div>
 </header>
 <section class="source"><strong>Data</strong><span id="watch-status">Loading…</span><span class="spacer"></span><input id="watch-path" type="hidden"><button type="button" id="refresh" class="secondary">Refresh</button></section>
 <section class="panel">
@@ -69,29 +69,30 @@ th.day{min-width:156px;text-align:center}
  <label class="check"><input type="checkbox" id="filter-above">Latest above normal</label>
  <label class="check"><input type="checkbox" id="show-px">Show High / Low / Close</label>
  <span class="spacer"></span>
- <button class="secondary" id="bulk">Exclude all shown</button>
+ <button class="secondary" id="bulk" style="display:none">Exclude all shown</button>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Stocks with Del qty under 1 L on ≥70% of the window's days go to Excluded automatically; stocks with Amt above 75 Cr on ≥70% of days go to the Exc 75 Cr tab. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs (condition on ≥70% of the window's days): Exc 75 Cr = Amt above 75 Cr; Del < 50K = Del qty ≤ 50,000 and Amt < 75 Cr; Del 50K–1 L = 50,001–1,00,000 and Amt < 75 Cr; Del 1–1.5 L = 1,00,001–1,50,000 and Amt < 75 Cr. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
 /* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
 const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
 const SERIES=['EQ','BE','SM','ST'];
-const TABS=[['included','Included'],['bigamt','Exc 75 Cr'],['excluded','Excluded']];
+const TABS=[['included','Included'],['bigamt','Exc 75 Cr'],['d50k','Del < 50K'],['d1l','Del 50K–1 L'],['d15l','Del 1–1.5 L']];
 let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let excluded=new Set(),seriesOn=new Set(['EQ','BE']);
 try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]').map(k=>k.split('|')[0]))}catch{}
 let forcedInc=new Set();try{forcedInc=new Set(JSON.parse(localStorage.getItem('delivery-pulse-forced-inc')||'[]').map(k=>k.split('|')[0]))}catch{}
-const tabOfR=r=>{let k=key(r);return excluded.has(k)?'excluded':forcedInc.has(k)?'included':r.lowDel?'excluded':r.bigAmt?'bigamt':'included'},isExcl=r=>tabOfR(r)!=='included';
+const tabOfR=r=>r.bigAmt?'bigamt':r.g50k?'d50k':r.g1l?'d1l':r.g15l?'d15l':'included',isExcl=r=>tabOfR(r)!=='included';
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
 const F={open:0,high:1,low:2,close:3,vwap:4,trd:5,del:6,dper:7,amt:8};
 const n2=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}),n0=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
 const fmtP=v=>v==null?'–':n2.format(v),fmtL=v=>v==null?'–':n2.format(v/1e5);
 function dateLabel(s){if(!s)return'—';let[y,m,d]=s.split('-');return`${d} ${new Date(+y,+m-1,+d).toLocaleString('en',{month:'short'})}`}
-function isTradingDay(s){let d=new Date(s+'T00:00:00').getDay();return d!==0&&d!==6&&!NSE_HOLIDAYS.includes(s)}
+/* Every date that has an NSE file is a trading session (includes Muhurat trading); dates without a file (weekends, holidays) are simply absent. */
+function isTradingDay(s){return true}
 function amtCr(c){if(c[F.del]!=null&&c[F.vwap]!=null)return c[F.del]*c[F.vwap]/1e7;return c[F.amt]}
 function pct70(sorted){if(!sorted.length)return null;return sorted[Math.max(0,Math.ceil(sorted.length*0.7)-1)]}
 function key(r){return r.symbol}
@@ -136,17 +137,17 @@ document.addEventListener('click',e=>{let menu=$('menu'),b=e.target.closest('.hb
 function analyse(r,win){
  let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean),n=have.length;
  let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
- let big75=0,tiny=0,amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
+ let b1=0,b2=0,b3=0,big75=0,tiny=0,amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
  for(let c of cells){if(!c){ratios.push(null);continue}
   let q=c[F.del],ra=(q==null||p70==null)?null:(p70>0?q/p70:(q>0?Infinity:0));ratios.push(ra);if(ra>1)volCnt++;
   let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;if(dp>=75)hi75++;if(dp!=null&&dp<25)lo25++;if(dp!=null&&dp>=25&&dp<75)mid++;
-  if(q!=null&&q<=50e5)sq++;if(q!=null&&q<1e5)tiny++;let am=amtCr(c);if(am!=null){amSum+=am;amN++;if(am>75)big75++}if(am!=null&&am>=100)big++;
+  if(q!=null&&q<=50e5)sq++;if(q!=null&&q<1e5)tiny++;let am=amtCr(c);if(q!=null&&am!=null&&am<75){if(q<=5e4)b1++;else if(q<=1e5)b2++;else if(q<=1.5e5)b3++}if(am!=null){amSum+=am;amN++;if(am>75)big75++}if(am!=null&&am>=100)big++;
   let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
  let lastC=[...cells].reverse().find(Boolean),close=lastC?.[F.close]??lastC?.[F.vwap];
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
  let need=n?n*0.8:Infinity,cat=n===0?null:hi75>=need?'hidel':lo25>=need?'lodel':mid>=need?'middel':null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,lowDel:n>0&&tiny>=n*0.7,bigAmt:n>0&&big75>=n*0.7,p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,lowDel:n>0&&tiny>=n*0.7,bigAmt:n>0&&big75>=n*0.7,g50k:n>0&&b1>=n*0.7,g1l:n>0&&b2>=n*0.7,g15l:n>0&&b3>=n*0.7,p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
