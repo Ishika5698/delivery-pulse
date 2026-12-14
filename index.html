@@ -103,9 +103,9 @@ function mergeRows(rows){let m=new Map();for(let r of rows){let g=m.get(r.symbol
 /* NSE puts '-' in DELIV_QTY / DELIV_PER for BE and ST (trade-for-trade): every trade there is delivery, so use TRD QTY and 100%. */
 function fixTT(ds){for(let r of ds.rows){if(r.series!=='BE'&&r.series!=='ST')continue;for(let c of r.cells){if(c&&c[F.del]==null&&c[F.trd]!=null){c[F.del]=c[F.trd];if(c[F.dper]==null)c[F.dper]=100}}}return ds}
 function showChart(k,ev){let r=visible.find(x=>key(x)===k),tip=$('chart');if(!r){tip.style.display='none';return}
- let pts=r.cells.map((c,j)=>({d:dataLabel2(j),v:c?.[F.vwap]??null,a:c?amtCr(c):null}));
+ let pts=r.cells.map((c,j)=>({d:dataLabel2(j),v:c?.[F.vwap]??null,a:c?amtCr(c):null,b:c&&c[F.vwap]!=null&&r.p70!=null?r.p70*c[F.vwap]/1e7:null}));
  let W=420,H=190,L=44,R=44,T=22,B=34,iw=W-L-R,ih=H-T-B,n=pts.length||1,bw=Math.max(2,iw/n*0.6);
- let vs=pts.map(p=>p.v).filter(v=>v!=null),as=pts.map(p=>p.a).filter(v=>v!=null);
+ let vs=pts.map(p=>p.v).filter(v=>v!=null),as=pts.flatMap(p=>[p.a,p.b]).filter(v=>v!=null);
  let vmin=Math.min(...vs),vmax=Math.max(...vs);if(!vs.length){vmin=0;vmax=1}if(vmax===vmin){vmax+=1;vmin-=1}
  let amax=as.length?Math.max(...as):1;if(amax<=0)amax=1;
  let x=j=>L+iw*(j+0.5)/n,yv=v=>T+ih*(1-(v-vmin)/(vmax-vmin)),ya=a=>T+ih*(1-a/amax);
@@ -115,8 +115,11 @@ function showChart(k,ev){let r=visible.find(x=>key(x)===k),tip=$('chart');if(!r)
  let path='';pts.forEach((p,j)=>{if(p.v!=null)path+=(path?'L':'M')+x(j).toFixed(1)+' '+yv(p.v).toFixed(1)});
  s+=`<path d="${path}" fill="none" stroke="#6b3fa0" stroke-width="1.8"/>`;
  pts.forEach((p,j)=>{if(p.v!=null)s+=`<circle cx="${x(j)}" cy="${yv(p.v)}" r="2" fill="#6b3fa0"><title>${p.d}: VWAP ₹${n2.format(p.v)}</title></circle>`});
+ let base='';pts.forEach((p,j)=>{if(p.b!=null)base+=(base?'L':'M')+x(j).toFixed(1)+' '+ya(p.b).toFixed(1)});
+ s+=`<path d="${base}" fill="none" stroke="#e07a1f" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+ pts.forEach((p,j)=>{if(p.b!=null)s+=`<circle cx="${x(j)}" cy="${ya(p.b)}" r="3" fill="transparent"><title>${p.d}: Normal amt ₹${n2.format(p.b)} Cr (Normal high × VWAP)</title></circle>`});
  let step=Math.ceil(n/8);pts.forEach((p,j)=>{if(j%step===0||(j===n-1&&(n-1)%step>=step/2))s+=`<text x="${x(j)}" y="${H-B+14}" text-anchor="middle" fill="#6f7d74">${p.d}</text>`});
- s+=`<text x="${L}" y="12" fill="#6b3fa0" font-weight="700">— VWAP (₹)</text><text x="${L+iw}" y="12" text-anchor="end" fill="#1d5fbf" font-weight="700">▮ Amt (Cr)</text></svg>`;
+ s+=`<text x="${L}" y="12" fill="#6b3fa0" font-weight="700">— VWAP (₹)</text><text x="${L+iw/2}" y="12" text-anchor="middle" fill="#e07a1f" font-weight="700">- - Normal high × VWAP (Cr)</text><text x="${L+iw}" y="12" text-anchor="end" fill="#1d5fbf" font-weight="700">▮ Amt (Cr)</text></svg>`;
  tip.innerHTML=`<div class="ch-t">${r.symbol} <span>${r.series} · last ${n} trading days</span></div>`+s;tip.style.display='block';
  let cell=ev.target.closest('td.stk')?.getBoundingClientRect(),px=cell?cell.right+4:ev.clientX+6,py=Math.min(cell?cell.top:ev.clientY,innerHeight-H-50);if(px>innerWidth-W-30)px=innerWidth-W-30;tip.style.left=Math.max(8,px)+'px';tip.style.top=Math.max(8,py)+'px'}
 function dataLabel2(j){return dateLabel(dataset.dates[curWin[j]])}
