@@ -32,6 +32,9 @@ tbody td{border-bottom:1px solid #edf1ed;padding:3px 4px;vertical-align:middle}t
 td.stk b{display:block;font-size:12px;cursor:pointer}td.stk b:hover{text-decoration:underline}td.stk .meta{font-size:10px;color:var(--muted)}td.stk .ser{display:inline-block;font-size:9px;font-weight:700;background:#eef4ef;color:#2a5a3d;border-radius:4px;padding:0 4px;margin-right:4px}
 .hbtn{background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:10px;margin-top:3px}.hbtn.on{background:#183f2d;color:#fff}
 .menu{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #163b2425;padding:6px;width:190px;display:none}.menu button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);padding:7px 9px;font-weight:500}.menu button:hover{background:#f1f6f2}.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}.menu label{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font-size:12px}
+.mv{display:block;max-width:140px;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:10px;margin-top:3px}.mv:hover{background:#eef4ef}.mv.on{background:#fff4c2;border-color:#e6cf6a;color:#5a4500}
+#mvmenu{max-height:70vh;overflow:auto}#mvmenu .cur{background:#e3f0e7;font-weight:700}#mvmenu .mh{padding:4px 9px;font-size:11px;color:var(--muted)}#mvmenu .nt{display:flex;gap:5px;padding:4px 6px}#mvmenu .nt input{min-width:0;flex:1;padding:5px 7px}#mvmenu .nt button{width:auto;background:#183f2d;color:#fff;padding:5px 9px}
+.vwp{width:330px;padding:12px}.vwp .ln{display:flex;gap:7px;align-items:center;margin-top:9px;font-size:12px}.vwp .ln .input{min-width:0;flex:1}.vwp .hint{font-size:11px;color:var(--muted);margin-top:9px}.vwp .go{width:100%;margin-top:10px}.vwp .ru{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:3px 0}.vwp .ru button{padding:2px 8px}
 th.day{min-width:208px;text-align:center}
 .box{display:grid;grid-template-columns:74px 1fr 1fr;width:200px;border:1px solid #e6ece7;border-left:4px solid #e6ece7;border-radius:5px;overflow:hidden;font-size:10.5px}
 .box span{padding:1px 4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #f2f4f2}
@@ -59,27 +62,44 @@ th.day{min-width:208px;text-align:center}
 <div class="tabs" id="tabs"></div>
 <div class="toolbar">
  <details class="dd" id="series-dd"><summary class="input" id="series-label">Series: All ▾</summary><div class="dd-body" id="series-body"></div></details>
- <div class="group"><span class="label">Days</span><select id="days" class="input"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option selected>60</option></select></div>
+ <div class="group"><span class="label">Days</span><select id="days" class="input"><option value="30">30 days</option><option value="60" selected>60 days</option></select></div>
  <div class="group"><span class="label">VWAP from</span><input id="vw-min" class="input num" type="number" min="0" placeholder="min" value="1"><span class="label">to</span><input id="vw-max" class="input num" type="number" min="0" placeholder="max" value="250000"></div>
  <div class="group" title="Average Del % over the selected days"><span class="label">Del % from</span><input id="dp-min" class="input num" type="number" min="0" max="100" value="1"><span class="label">to</span><input id="dp-max" class="input num" type="number" min="0" max="100" value="100"></div>
  <div class="group" title="Average daily Amt (Cr) over the selected days"><span class="label">Amt (Cr) from</span><input id="am-min" class="input num" type="number" min="0" placeholder="min"><span class="label">to</span><input id="am-max" class="input num" type="number" min="0" placeholder="max"></div>
+ <details class="dd" id="vw-dd"><summary class="input" style="font-weight:700">VWAP: Not needed ▾</summary><div class="dd-body vwp">
+  <strong>Move stocks you don't need by VWAP</strong>
+  <div class="ln"><span>VWAP</span><select id="nn-op" class="input"><option value="above">above</option><option value="below">below</option></select><input id="nn-v" class="input" type="number" min="0" placeholder="e.g. 500"></div>
+  <div class="ln"><span>Put in</span><select id="nn-tab" class="input"></select></div>
+  <div class="hint" id="nn-hint"></div><button type="button" class="go" id="nn-go" disabled>Not needed</button><div id="nn-list"></div></div></details>
  <select id="sort" class="input"><option value="symbol">Symbol A–Z</option><option value="surge">Latest vs normal ↓</option><option value="latest">Latest del qty ↓</option><option value="rp">Range % ↓</option></select>
  <label class="check"><input type="checkbox" id="filter-above">Latest above normal</label>
  <label class="check"><input type="checkbox" id="show-px">Show High / Low / Close</label>
  <span class="spacer"></span>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs: by the stock's average daily Amt (Cr) over the selected days. Included = stocks with no amount data. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs: by the stock's average daily Amt (Cr) over the selected days. Included = stocks with no amount data. Use the button under a stock name to move it to another tab; your moves and Not needed tabs are saved in this browser only. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
-<div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
+<div id="chart" class="chart"></div><div id="mvmenu" class="menu"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
 /* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
 const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
 const SERIES=['EQ','BE','SM','ST'];
 /* Amount tabs: each stock goes in one tab by its average daily Amt (Cr) over the selected days. No amount data = Included. */
-const BANDS=[['a5','< 5 Cr',a=>a<5],['a10','5–10 Cr',a=>a>=5&&a<10],['a25','10–25 Cr',a=>a>=10&&a<25],['a50','25–50 Cr',a=>a>=25&&a<50],['a75','50–75 Cr',a=>a>=50&&a<=75],['a75p','> 75 Cr',a=>a>75]];
-const TABS=[['included','Included'],...BANDS.map(([id,label])=>[id,label])];
+const BANDS=[['a2','0–2.5 Cr',a=>a<2.5],['a5','2.5–5 Cr',a=>a>=2.5&&a<5],['a10','5–10 Cr',a=>a>=5&&a<10],['a25','10–25 Cr',a=>a>=10&&a<25],['a50','25–50 Cr',a=>a>=25&&a<50],['a75','50–75 Cr',a=>a>=50&&a<=75],['a75p','> 75 Cr',a=>a>75]];
+const BASE_TABS=[['included','Included'],...BANDS.map(([id,label])=>[id,label])];
 const tabFor=avg=>avg==null?'included':BANDS.find(([,,ok])=>ok(avg))[0];
+/* The user's own changes, saved in this browser: extra tabs, stocks moved by hand, and VWAP "Not needed" rules.
+   Order of priority for a stock: moved by hand > latest VWAP rule > average daily Amt (Cr). */
+let mine={tabs:[],moves:{},rules:[]};try{mine={...mine,...JSON.parse(localStorage.getItem('delivery-pulse-mine')||'{}')}}catch{}
+const keep=()=>{save('delivery-pulse-mine',mine);render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const allTabs=()=>[...BASE_TABS,...mine.tabs.map(t=>[t.id,t.label]),['excluded','Excluded']];
+const tabLabel=id=>allTabs().find(([t])=>t===id)?.[1]||'';
+const ruleHit=(u,v)=>v!=null&&(u.op==='above'?v>u.v:v<u.v);
+function place(r){let m=mine.moves[r.symbol];if(m)return m;let u=mine.rules.findLast(u=>ruleHit(u,r.latestVwap));return u?u.tab:r.tab}
+function newTab(name){let label=name.trim(),t=allTabs().find(([,l])=>l.toLowerCase()===label.toLowerCase());if(t)return t[0];
+ let id='u'+Date.now();mine.tabs.push({id,label});return id}
+function dropTab(id){mine.tabs=mine.tabs.filter(t=>t.id!==id);mine.rules=mine.rules.filter(u=>u.tab!==id);for(let s in mine.moves)if(mine.moves[s]===id)delete mine.moves[s];if(activeTab===id)activeTab=null}
 let rowCap=300,curWin=[],dataset,activeTab=null,visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let seriesOn=new Set(['EQ','BE']);
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -133,7 +153,32 @@ document.addEventListener('click',e=>{if(e.target.id==='more'){rowCap+=300;rende
  let a=e.target.closest('#menu button');if(a){let x=a.dataset.a;if(x==='clear'){colMin[menuCol]=0;if(colSort?.col===menuCol)colSort=null}else colSort={col:menuCol,dir:x};menu.style.display='none';render();return}
  if(!e.target.closest('#menu'))menu.style.display='none';
  if(!e.target.closest('#series-dd'))$('series-dd').open=false;
+ if(!e.target.closest('#vw-dd'))$('vw-dd').open=false;
  let s=e.target.closest('td.stk b');if(s){let k=s.dataset.k;expanded.has(k)?expanded.delete(k):expanded.add(k);render()}});
+/* Move one stock: menu under its name. */
+let mvSym=null;const closeMv=()=>{$('mvmenu').style.display='none';mvSym=null};
+document.addEventListener('click',e=>{let b=e.target.closest('.mv'),m=$('mvmenu');
+ if(b){if(mvSym===b.dataset.s)return closeMv();mvSym=b.dataset.s;let r=visible.find(x=>key(x)===mvSym);if(!r)return;
+  m.innerHTML=`<div class="mh">Move <b>${esc(mvSym)}</b> to</div>`+(mine.moves[mvSym]?'<button data-to="">↺ Back to automatic</button><hr>':'')+allTabs().map(([t,l])=>`<button data-to="${t}" class="${t===r.tab?'cur':''}">${esc(l)}</button>`).join('')+'<hr><div class="nt"><input class="input" id="mv-new" maxlength="40" placeholder="New tab name"><button data-new="1">Add</button></div>';
+  m.style.display='block';let q=b.getBoundingClientRect();m.style.left=q.left+'px';m.style.top=Math.max(8,Math.min(q.bottom+3,innerHeight-m.offsetHeight-8))+'px';return}
+ if(!e.target.closest('#mvmenu'))return closeMv();
+ let a=e.target.closest('#mvmenu button');if(!a||!mvSym)return;let to=a.dataset.to;
+ if(a.dataset.new){if(!$('mv-new').value.trim())return $('mv-new').focus();to=newTab($('mv-new').value)}
+ if(to)mine.moves[mvSym]=to;else delete mine.moves[mvSym];closeMv();keep()});
+$('mvmenu').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mv-new'){e.preventDefault();$('mvmenu').querySelector('[data-new]').click()}});
+document.querySelector('.scroll').addEventListener('scroll',closeMv);
+/* VWAP button: send every stock above / below a VWAP to a "Not needed" tab. */
+let vwAll=[];
+function nnUI(){let v=parseFloat($('nn-v').value),ok=v>0,op=$('nn-op').value,sel=$('nn-tab'),was=sel.value;
+ sel.innerHTML=`<option value="">New tab: Not needed ${ok?n2.format(v).replace(/,/g,''):'…'}</option>`+allTabs().map(([t,l])=>`<option value="${t}">${esc(l)}</option>`).join('');sel.value=was;if(sel.selectedIndex<0)sel.value='';
+ $('nn-go').disabled=!ok;$('nn-hint').textContent=ok?`${vwAll.filter(x=>ruleHit({op,v},x)).length} stocks have a latest VWAP ${op} ${n2.format(v)}. Stocks you moved by hand stay where you put them.`:'Type a VWAP. Stocks on that side of it move to the tab you pick.';
+ $('nn-list').innerHTML=(mine.rules.length||mine.tabs.length?'<hr style="border:0;border-top:1px solid var(--line);margin:10px 0 6px">':'')+mine.rules.map((u,i)=>`<div class="ru"><span>VWAP ${u.op} ${n2.format(u.v)} → ${esc(tabLabel(u.tab))}</span><button type="button" class="secondary" data-ru="${i}">Undo</button></div>`).join('')+mine.tabs.map(t=>`<div class="ru"><span>Tab: ${esc(t.label)}</span><button type="button" class="secondary" data-tb="${t.id}">Delete tab</button></div>`).join('')}
+['nn-op','nn-v','nn-tab'].forEach(id=>$(id).addEventListener('input',nnUI));
+$('nn-v').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('nn-go').disabled)$('nn-go').click()});
+$('nn-go').onclick=()=>{let v=parseFloat($('nn-v').value),op=$('nn-op').value;if(!(v>0))return;
+ let tab=$('nn-tab').value||newTab('Not needed '+v);mine.rules=mine.rules.filter(u=>!(u.op===op&&u.v===v));mine.rules.push({tab,op,v});
+ $('nn-v').value='';$('nn-tab').value='';$('vw-dd').open=false;activeTab=tab;rowCap=300;keep()};
+$('nn-list').onclick=e=>{let b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.tb)dropTab(b.dataset.tb);else mine.rules.splice(+b.dataset.ru,1);keep()};
 function analyse(r,win){
  let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean);
  let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
@@ -153,20 +198,21 @@ function render(){if(!dataset)return;let all=dataset.dates;
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
  let N=+$('days').value,win=trade.slice(-N);curWin=win;
  let rows=mergeRows(dataset.rows.filter(r=>seriesOn.has(r.series))).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
+ vwAll=rows.map(r=>r.latestVwap);nnUI();
  let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
  let vwOk=r=>(isNaN(vmin)||(r.latestVwap!=null&&r.latestVwap>=vmin))&&(isNaN(vmax)||(r.latestVwap!=null&&r.latestVwap<=vmax));
- let counts={};TABS.forEach(([t])=>counts[t]=0);
+ let TABS=allTabs(),counts={};TABS.forEach(([t])=>counts[t]=0);
  let dmin=parseFloat($('dp-min').value),dmax=parseFloat($('dp-max').value);
  let dpOk=r=>(isNaN(dmin)||(r.avgDp!=null&&r.avgDp>=dmin))&&(isNaN(dmax)||(r.avgDp!=null&&r.avgDp<=dmax));
  let amn=parseFloat($('am-min').value),amx=parseFloat($('am-max').value);
  let amOk=r=>(isNaN(amn)||(r.avgAmt!=null&&r.avgAmt>=amn))&&(isNaN(amx)||(r.avgAmt!=null&&r.avgAmt<=amx));
- rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>counts[r.tab]++);if(!activeTab)activeTab=(TABS.find(([t])=>counts[t])||TABS[0])[0];
+ rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>{r.auto=r.tab;r.tab=place(r);counts[r.tab]++});if(!activeTab)activeTab=(TABS.find(([t])=>counts[t])||TABS[0])[0];
  let above=$('filter-above').checked;
  let list=rows.filter(r=>r.tab===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
  let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,rp:r=>r.rngPct??-1}[m];
  if(colSort){let f=colSort.col,d=colSort.dir==='asc'?1:-1;list.sort((a,b)=>d*((a[f]??-1)-(b[f]??-1))||a.symbol.localeCompare(b.symbol))}else list.sort((a,b)=>(by?(by(b)-by(a)):0)||a.symbol.localeCompare(b.symbol));
  visible=list;
- $('tabs').innerHTML=TABS.map(([t,l])=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${l}<span>${counts[t]}</span></button>`).join('');
+ $('tabs').innerHTML=TABS.filter(([t])=>t!=='excluded'||counts[t]||t===activeTab).map(([t,l])=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${esc(l)}<span>${counts[t]}</span></button>`).join('');
  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;rowCap=300;render()});
  $('dates-count').textContent=win.length;$('stocks-count').textContent=n0.format(list.length);$('latest-date').textContent=dateLabel(all[win.at(-1)]);$('oldest-date').textContent=dateLabel(all[win[0]]);
  let hidden=dataset.rows.filter(r=>!SERIES.includes(r.series)).length;
@@ -177,7 +223,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
-  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
+  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
    let t=ra==null?'':` title="${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} the 70th-percentile del qty"`;
