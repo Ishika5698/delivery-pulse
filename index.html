@@ -72,19 +72,21 @@ th.day{min-width:156px;text-align:center}
  <button class="secondary" id="bulk" style="display:none">Exclude all shown</button>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs (condition on ≥70% of the window's days): Exc 75 Cr = Amt above 75 Cr; Del < 50K = Del qty ≤ 50,000 and Amt < 75 Cr; Del 50K–1 L = 50,001–1,00,000 and Amt < 75 Cr; Del 1–1.5 L = 1,00,001–1,50,000 and Amt < 75 Cr. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs (condition on ≥70% of the window's days): Exc 75 Cr = Amt above 75 Cr; Del < 50K = Del qty ≤ 50,000 and Amt < 75 Cr. Included = all other stocks. Amount tabs split Included by the Amt (Cr) level a stock stays at or below on 70% of days. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
 /* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
 const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
 const SERIES=['EQ','BE','SM','ST'];
-const TABS=[['included','Included'],['bigamt','Exc 75 Cr'],['d50k','Del < 50K'],['d1l','Del 50K–1 L'],['d15l','Del 1–1.5 L']];
+const TABS=[['included','Included'],['bigamt','Exc 75 Cr'],['d50k','Del < 50K'],['a5','< 5 Cr'],['a10','5–10 Cr'],['a25','10–25 Cr'],['a50','25–50 Cr'],['a75','50–75 Cr']];
 let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let excluded=new Set(),seriesOn=new Set(['EQ','BE']);
 try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]').map(k=>k.split('|')[0]))}catch{}
 let forcedInc=new Set();try{forcedInc=new Set(JSON.parse(localStorage.getItem('delivery-pulse-forced-inc')||'[]').map(k=>k.split('|')[0]))}catch{}
-const tabOfR=r=>r.bigAmt?'bigamt':r.g50k?'d50k':r.g1l?'d1l':r.g15l?'d15l':'included',isExcl=r=>tabOfR(r)!=='included';
+const tabOfR=r=>r.bigAmt?'bigamt':r.g50k?'d50k':'included',isExcl=r=>tabOfR(r)!=='included';
+/* Amount tabs split up Included. Band = the level the stock's daily Amt (Cr) stays at or below on 70% of days. */
+const bandOf=a=>a==null?null:a<5?'a5':a<10?'a10':a<25?'a25':a<50?'a50':a<75?'a75':null,inTab=(r,t)=>{let b=tabOfR(r);return b===t||(b==='included'&&r.band===t)};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
 const F={open:0,high:1,low:2,close:3,vwap:4,trd:5,del:6,dper:7,amt:8};
@@ -140,17 +142,17 @@ document.addEventListener('click',e=>{let menu=$('menu'),b=e.target.closest('.hb
 function analyse(r,win){
  let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean),n=have.length;
  let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
- let b1=0,b2=0,b3=0,big75=0,tiny=0,amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
+ let b1=0,amts=[],big75=0,tiny=0,amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
  for(let c of cells){if(!c){ratios.push(null);continue}
   let q=c[F.del],ra=(q==null||p70==null)?null:(p70>0?q/p70:(q>0?Infinity:0));ratios.push(ra);if(ra>1)volCnt++;
   let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;if(dp>=75)hi75++;if(dp!=null&&dp<25)lo25++;if(dp!=null&&dp>=25&&dp<75)mid++;
-  if(q!=null&&q<=50e5)sq++;if(q!=null&&q<1e5)tiny++;let am=amtCr(c);if(q!=null&&am!=null&&am<75){if(q<=5e4)b1++;else if(q<=1e5)b2++;else if(q<=1.5e5)b3++}if(am!=null){amSum+=am;amN++;if(am>75)big75++}if(am!=null&&am>=100)big++;
+  if(q!=null&&q<=50e5)sq++;if(q!=null&&q<1e5)tiny++;let am=amtCr(c);if(q!=null&&am!=null&&am<75){if(q<=5e4)b1++}if(am!=null){amts.push(am);amSum+=am;amN++;if(am>75)big75++}if(am!=null&&am>=100)big++;
   let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
  let lastC=[...cells].reverse().find(Boolean),close=lastC?.[F.close]??lastC?.[F.vwap];
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
  let need=n?n*0.8:Infinity,cat=n===0?null:hi75>=need?'hidel':lo25>=need?'lodel':mid>=need?'middel':null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,lowDel:n>0&&tiny>=n*0.7,bigAmt:n>0&&big75>=n*0.7,g50k:n>0&&b1>=n*0.7,g1l:n>0&&b2>=n*0.7,g15l:n>0&&b3>=n*0.7,p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,lowDel:n>0&&tiny>=n*0.7,bigAmt:n>0&&big75>=n*0.7,g50k:n>0&&b1>=n*0.7,band:bandOf(pct70(amts.sort((a,b)=>a-b))),p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
@@ -158,14 +160,14 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let rows=mergeRows(dataset.rows.filter(r=>seriesOn.has(r.series))).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
  let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
  let vwOk=r=>(isNaN(vmin)||(r.latestVwap!=null&&r.latestVwap>=vmin))&&(isNaN(vmax)||(r.latestVwap!=null&&r.latestVwap<=vmax));
- let tabOf=tabOfR,counts={};TABS.forEach(([t])=>counts[t]=0);
+ let counts={};TABS.forEach(([t])=>counts[t]=0);
  let dmin=parseFloat($('dp-min').value),dmax=parseFloat($('dp-max').value);
  let dpOk=r=>(isNaN(dmin)||(r.avgDp!=null&&r.avgDp>=dmin))&&(isNaN(dmax)||(r.avgDp!=null&&r.avgDp<=dmax));
  let amn=parseFloat($('am-min').value),amx=parseFloat($('am-max').value);
  let amOk=r=>(isNaN(amn)||(r.avgAmt!=null&&r.avgAmt>=amn))&&(isNaN(amx)||(r.avgAmt!=null&&r.avgAmt<=amx));
- rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>counts[tabOf(r)]++);
+ rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>TABS.forEach(([t])=>{if(inTab(r,t))counts[t]++}));
  let above=$('filter-above').checked;
- let list=rows.filter(r=>tabOf(r)===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
+ let list=rows.filter(r=>inTab(r,activeTab)&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
  let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,rp:r=>r.rngPct??-1}[m];
  if(colSort){let f=colSort.col,d=colSort.dir==='asc'?1:-1;list.sort((a,b)=>d*((a[f]??-1)-(b[f]??-1))||a.symbol.localeCompare(b.symbol))}else list.sort((a,b)=>(by?(by(b)-by(a)):0)||a.symbol.localeCompare(b.symbol));
  visible=list;
