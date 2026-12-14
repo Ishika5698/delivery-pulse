@@ -77,29 +77,28 @@ th.day{min-width:208px;text-align:center}
  <span class="spacer"></span>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs: by the stock's average daily Amt (Cr) over the selected days. Delivery tabs: each day's del qty is put in a range (below 75K, 75K–2 lakh, 2–5 lakh, 5–10 lakh, above 10 lakh) and the stock goes to the range with the most days. These ranges cover every stock with delivery data, so the amount tabs stay empty unless you move stocks there. Included = stocks with no amount data. Use the button under a stock name to move it to another tab; your moves and Not needed tabs are saved in this browser only. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Delivery tabs: each day's del qty is put in a range (below 75K, 75K–2 lakh, 2–5 lakh, 5–10 lakh, above 10 lakh) and the stock goes to the range with the most days. Included = stocks with no delivery data. Use the button under a stock name to move it to another tab; your moves and Not needed tabs are saved in this browser only. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="mvmenu" class="menu"></div><div id="delmenu" class="menu"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
 /* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
 const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
 const SERIES=['EQ','BE','SM','ST'];
-/* Amount tabs: each stock goes in one tab by its average daily Amt (Cr) over the selected days. No amount data = Included. */
-const BANDS=[['a2','0–2.5 Cr',a=>a<2.5],['a5','2.5–5 Cr',a=>a>=2.5&&a<5],['a10','5–10 Cr',a=>a>=5&&a<10],['a25','10–25 Cr',a=>a>=10&&a<25],['a50','25–50 Cr',a=>a>=25&&a<50],['a75','50–75 Cr',a=>a>=50&&a<=75],['a75p','> 75 Cr',a=>a>75]];
 /* Delivery tabs: every day's DEL QTY is put in one of these ranges and the stock goes to the range with the most days (equal days = the lower range).
-   Only stocks with no delivery data fall through to the amount tabs / Included. Ids stay fixed so saved moves keep working. */
+   Only stocks with no delivery data go to Included. Ids stay fixed so saved moves keep working. */
 const DEL_BANDS=[['d50','Del < 75K',q=>q<75000],['d200','Del 75K–2 Lakh',q=>q<=200000],['d500','Del 2–5 Lakh',q=>q<=500000],['d1000','Del 5–10 Lakh',q=>q<=1000000],['d1000p','Del > 10 Lakh',q=>q>1000000]];
 function delTab(dels){if(!dels.length)return null;let n=DEL_BANDS.map(()=>0);
  for(let q of dels)n[DEL_BANDS.findIndex(([,,ok])=>ok(q))]++;
  return DEL_BANDS[n.indexOf(Math.max(...n))][0]}
-const BASE_TABS=[['included','Included'],...BANDS.map(([id,label])=>[id,label]),...DEL_BANDS.map(([id,label])=>[id,label])];
-const tabFor=avg=>avg==null?'included':BANDS.find(([,,ok])=>ok(avg))[0];
+const BASE_TABS=[['included','Included'],...DEL_BANDS.map(([id,label])=>[id,label])];
 /* The user's own changes, saved in this browser: extra tabs, stocks moved by hand, and VWAP "Not needed" rules.
-   Order of priority for a stock: moved by hand > latest VWAP rule > delivery tab with the most days > average daily Amt (Cr). */
+   Order of priority for a stock: moved by hand > latest VWAP rule > delivery tab with the most days. */
 let mine={tabs:[],moves:{},rules:[],hidden:[]};try{mine={...mine,...JSON.parse(localStorage.getItem('delivery-pulse-mine')||'{}')}}catch{}
 const keep=()=>{save('delivery-pulse-mine',mine);render()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const allTabs=()=>[...BASE_TABS,...mine.tabs.map(t=>[t.id,t.label]),['excluded','Excluded']];
+/* Forget saved moves, rules and deletions that point to a tab that no longer exists. */
+{let ok=new Set(allTabs().map(([t])=>t));for(let s in mine.moves)if(!ok.has(mine.moves[s]))delete mine.moves[s];mine.rules=mine.rules.filter(u=>ok.has(u.tab));mine.hidden=mine.hidden.filter(t=>ok.has(t))}
 const openTabs=()=>allTabs().filter(([t])=>!mine.hidden.includes(t));
 const tabLabel=id=>allTabs().find(([t])=>t===id)?.[1]||'';
 const ruleHit=(u,v)=>v!=null&&(u.op==='above'?v>u.v:v<u.v);
@@ -210,7 +209,7 @@ function analyse(r,win){
  let lastC=[...cells].reverse().find(Boolean);
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:delTab(dels)??tabFor(avgAmt),p70,low,volCnt,delCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:delTab(dels)??'included',p70,low,volCnt,delCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
@@ -237,7 +236,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
  let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
  $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
- if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+4}">${activeTab==='included'?'Every stock is in one of the other tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
+ if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+4}">${activeTab==='included'?'Every stock is in one of the delivery tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
  let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
