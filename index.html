@@ -24,14 +24,12 @@ table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-num
 thead th{position:sticky;top:0;z-index:2;background:#f6f9f6;color:#5b6a60;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:750;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.15}
 th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:150px;max-width:150px;text-align:left;border-right:1px solid var(--line)}
 th.rp,td.rp{position:sticky;left:150px;z-index:1;background:#fff;min-width:56px;max-width:56px;text-align:center;font-size:11px;font-weight:700}
-th.inc,td.inc{display:none;position:sticky;left:206px;z-index:1;background:#fff;min-width:38px;max-width:38px;text-align:center}
 th.cnt,td.cnt{position:sticky;z-index:1;background:#fff;min-width:62px;max-width:62px;text-align:center}td.cnt{font-weight:750;font-size:13px}td.cnt.hot{color:var(--green)}
 th.c1,td.c1{left:206px}th.c2,td.c2{left:268px;border-right:1px solid var(--line)}
 
-thead th.stk,thead th.rp,thead th.inc,thead th.cnt{z-index:3;background:#f6f9f6}
+thead th.stk,thead th.rp,thead th.cnt{z-index:3;background:#f6f9f6}
 tbody td{border-bottom:1px solid #edf1ed;padding:3px 4px;vertical-align:middle}tbody tr:hover td{background:#fafcfa}
 td.stk b{display:block;font-size:12px;cursor:pointer}td.stk b:hover{text-decoration:underline}td.stk .meta{font-size:10px;color:var(--muted)}td.stk .ser{display:inline-block;font-size:9px;font-weight:700;background:#eef4ef;color:#2a5a3d;border-radius:4px;padding:0 4px;margin-right:4px}
-.inc input{accent-color:#257348}
 .hbtn{background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:10px;margin-top:3px}.hbtn.on{background:#183f2d;color:#fff}
 .menu{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #163b2425;padding:6px;width:190px;display:none}.menu button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);padding:7px 9px;font-weight:500}.menu button:hover{background:#f1f6f2}.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}.menu label{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font-size:12px}
 th.day{min-width:208px;text-align:center}
@@ -69,24 +67,21 @@ th.day{min-width:208px;text-align:center}
  <label class="check"><input type="checkbox" id="filter-above">Latest above normal</label>
  <label class="check"><input type="checkbox" id="show-px">Show High / Low / Close</label>
  <span class="spacer"></span>
- <button class="secondary" id="bulk" style="display:none">Exclude all shown</button>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs (condition on ≥70% of the window's days): Exc 75 Cr = Amt above 75 Cr; amount tabs = the Amt (Cr) level a stock stays at or below on 70% of days. Included = stocks in none of the other tabs. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). Range % = (highest HIGH − lowest LOW) ÷ lowest LOW. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Tabs: by the stock's average daily Amt (Cr) over the selected days. Included = stocks with no amount data. Box: [High · Low · Close when ticked] / Del qty (L) · Del % · Amt (Cr) / VWAP · Normal high · Normal low (L). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
 /* NSE trading holidays to skip (yyyy-mm-dd). Add dates from the NSE holiday list as needed. */
 const NSE_HOLIDAYS=['2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14','2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25'];
 const SERIES=['EQ','BE','SM','ST'];
-const TABS=[['included','Included'],['bigamt','Exc 75 Cr'],['a5','< 5 Cr'],['a10','5–10 Cr'],['a25','10–25 Cr'],['a50','25–50 Cr'],['a75','50–75 Cr']];
-let curWin=[],dataset,activeTab='included',visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
-let excluded=new Set(),seriesOn=new Set(['EQ','BE']);
-try{excluded=new Set(JSON.parse(localStorage.getItem('delivery-pulse-excluded')||'[]').map(k=>k.split('|')[0]))}catch{}
-let forcedInc=new Set();try{forcedInc=new Set(JSON.parse(localStorage.getItem('delivery-pulse-forced-inc')||'[]').map(k=>k.split('|')[0]))}catch{}
-const tabOfR=r=>r.bigAmt?'bigamt':r.band||'included',isExcl=r=>tabOfR(r)!=='included';
-/* Every stock is in exactly one tab. Band = the level the stock's daily Amt (Cr) stays at or below on 70% of days. */
-const bandOf=a=>a==null?null:a<5?'a5':a<10?'a10':a<25?'a25':a<50?'a50':a<75?'a75':null,inTab=(r,t)=>tabOfR(r)===t;
+/* Amount tabs: each stock goes in one tab by its average daily Amt (Cr) over the selected days. No amount data = Included. */
+const BANDS=[['a5','< 5 Cr',a=>a<5],['a10','5–10 Cr',a=>a>=5&&a<10],['a25','10–25 Cr',a=>a>=10&&a<25],['a50','25–50 Cr',a=>a>=25&&a<50],['a75','50–75 Cr',a=>a>=50&&a<=75],['a75p','> 75 Cr',a=>a>75]];
+const TABS=[['included','Included'],...BANDS.map(([id,label])=>[id,label])];
+const tabFor=avg=>avg==null?'included':BANDS.find(([,,ok])=>ok(avg))[0];
+let rowCap=300,curWin=[],dataset,activeTab=null,visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
+let seriesOn=new Set(['EQ','BE']);
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
 const F={open:0,high:1,low:2,close:3,vwap:4,trd:5,del:6,dper:7,amt:8};
@@ -95,7 +90,7 @@ const fmtP=v=>v==null?'–':n2.format(v),fmtL=v=>v==null?'–':n2.format(v/1e5);
 function dateLabel(s){if(!s)return'—';let[y,m,d]=s.split('-');return`${d} ${new Date(+y,+m-1,+d).toLocaleString('en',{month:'short'})}`}
 /* Every date that has an NSE file is a trading session (includes Muhurat trading); dates without a file (weekends, holidays) are simply absent. */
 function isTradingDay(s){return true}
-function amtCr(c){if(c[F.del]!=null&&c[F.vwap]!=null)return c[F.del]*c[F.vwap]/1e7;return c[F.amt]}
+function amtCr(c){if(c[F.del]!=null&&c[F.vwap]!=null)return c[F.del]*c[F.vwap]/1e7;return null}
 function pct70(sorted){if(!sorted.length)return null;return sorted[Math.max(0,Math.ceil(sorted.length*0.7)-1)]}
 function key(r){return r.symbol}
 function mergeRows(rows){let m=new Map();for(let r of rows){let g=m.get(r.symbol);if(!g){g={symbol:r.symbol,cells:r.cells.slice(),ser:r.cells.map(c=>c?r.series:null)};m.set(r.symbol,g);continue}
@@ -133,26 +128,26 @@ function seriesUI(){$('series-body').innerHTML=SERIES.map(s=>`<label><input type
  $('series-label').textContent='Series: '+(seriesOn.size===SERIES.length?'All':seriesOn.size?[...seriesOn].join(', '):'none')+' ▾';
  $('series-body').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?seriesOn.add(i.value):seriesOn.delete(i.value);save('delivery-pulse-series-multi',[...seriesOn]);seriesUI();render()})}
 function hb(c){let on=colMin[c]>0||colSort?.col===c,t=(colSort?.col===c?(colSort.dir==='asc'?'↑':'↓'):'')+(colMin[c]>0?' ≥'+colMin[c]:'');return `<button class="hbtn ${on?'on':''}" data-col="${c}">${t||'▾'}</button>`}
-document.addEventListener('click',e=>{let menu=$('menu'),b=e.target.closest('.hbtn');
+document.addEventListener('click',e=>{if(e.target.id==='more'){rowCap+=300;render();return}let menu=$('menu'),b=e.target.closest('.hbtn');
  if(b){menuCol=b.dataset.col;let r=b.getBoundingClientRect();menu.style.left=Math.min(r.left,innerWidth-200)+'px';menu.style.top=(r.bottom+4)+'px';$('menu-min').value=String(colMin[menuCol]);menu.style.display='block';return}
  let a=e.target.closest('#menu button');if(a){let x=a.dataset.a;if(x==='clear'){colMin[menuCol]=0;if(colSort?.col===menuCol)colSort=null}else colSort={col:menuCol,dir:x};menu.style.display='none';render();return}
  if(!e.target.closest('#menu'))menu.style.display='none';
  if(!e.target.closest('#series-dd'))$('series-dd').open=false;
  let s=e.target.closest('td.stk b');if(s){let k=s.dataset.k;expanded.has(k)?expanded.delete(k):expanded.add(k);render()}});
 function analyse(r,win){
- let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean),n=have.length;
+ let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean);
  let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
- let amts=[],big75=0,tiny=0,amSum=0,amN=0,dpSum=0,dpN=0,volCnt=0,delCnt=0,hi75=0,lo25=0,mid=0,sq=0,big=0,lo=Infinity,hi=-Infinity,ratios=[];
+ let amts=[],dpSum=0,dpN=0,volCnt=0,delCnt=0,lo=Infinity,hi=-Infinity,ratios=[];
  for(let c of cells){if(!c){ratios.push(null);continue}
   let q=c[F.del],ra=(q==null||p70==null)?null:(p70>0?q/p70:(q>0?Infinity:0));ratios.push(ra);if(ra>1)volCnt++;
-  let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;if(dp>=75)hi75++;if(dp!=null&&dp<25)lo25++;if(dp!=null&&dp>=25&&dp<75)mid++;
-  if(q!=null&&q<=50e5)sq++;if(q!=null&&q<1e5)tiny++;let am=amtCr(c);if(am!=null){amts.push(am);amSum+=am;amN++;if(am>75)big75++}if(am!=null&&am>=100)big++;
+  let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;
+  let am=amtCr(c);if(am!=null)amts.push(am);
   let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
- let lastC=[...cells].reverse().find(Boolean),close=lastC?.[F.close]??lastC?.[F.vwap];
+ let avgAmt=amts.length?amts.reduce((a,b)=>a+b,0)/amts.length:null;
+ let lastC=[...cells].reverse().find(Boolean);
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
- let need=n?n*0.8:Infinity,cat=n===0?null:hi75>=need?'hidel':lo25>=need?'lodel':mid>=need?'middel':null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt:amN?amSum/amN:null,lowDel:n>0&&tiny>=n*0.7,bigAmt:n>0&&big75>=n*0.7,band:bandOf(pct70(amts.sort((a,b)=>a-b))),p70,low,volCnt,delCnt,lo,hi,rngPct,cat,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:tabFor(avgAmt),p70,low,volCnt,delCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
@@ -165,33 +160,31 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let dpOk=r=>(isNaN(dmin)||(r.avgDp!=null&&r.avgDp>=dmin))&&(isNaN(dmax)||(r.avgDp!=null&&r.avgDp<=dmax));
  let amn=parseFloat($('am-min').value),amx=parseFloat($('am-max').value);
  let amOk=r=>(isNaN(amn)||(r.avgAmt!=null&&r.avgAmt>=amn))&&(isNaN(amx)||(r.avgAmt!=null&&r.avgAmt<=amx));
- rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>TABS.forEach(([t])=>{if(inTab(r,t))counts[t]++}));
+ rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>counts[r.tab]++);if(!activeTab)activeTab=(TABS.find(([t])=>counts[t])||TABS[0])[0];
  let above=$('filter-above').checked;
- let list=rows.filter(r=>inTab(r,activeTab)&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
+ let list=rows.filter(r=>r.tab===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
  let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,rp:r=>r.rngPct??-1}[m];
  if(colSort){let f=colSort.col,d=colSort.dir==='asc'?1:-1;list.sort((a,b)=>d*((a[f]??-1)-(b[f]??-1))||a.symbol.localeCompare(b.symbol))}else list.sort((a,b)=>(by?(by(b)-by(a)):0)||a.symbol.localeCompare(b.symbol));
  visible=list;
  $('tabs').innerHTML=TABS.map(([t,l])=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${l}<span>${counts[t]}</span></button>`).join('');
- $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;render()});
+ $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;rowCap=300;render()});
  $('dates-count').textContent=win.length;$('stocks-count').textContent=n0.format(list.length);$('latest-date').textContent=dateLabel(all[win.at(-1)]);$('oldest-date').textContent=dateLabel(all[win[0]]);
- $('bulk').textContent=activeTab!=='included'?'Include all shown':'Exclude all shown';$('bulk').disabled=!list.length;
  let hidden=dataset.rows.filter(r=>!SERIES.includes(r.series)).length;
  $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
  let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
- $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="inc">Inc</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
- if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+5}">No stocks in this tab match.${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
- let html='',cap=Math.min(list.length,1500);
+ $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
+ if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+4}">${activeTab==='included'?'Every stock is in one of the amount tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
+ let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
-  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="inc"><input type="checkbox" data-k="${k}" data-low="${r.lowDel||r.bigAmt?1:''}" ${isExcl(r)?'':'checked'} title="${r.lowDel?'Auto-excluded: Del qty under 1 L on ≥70% of days':r.bigAmt?'Auto-moved: Amt above 75 Cr on ≥70% of days':''}"></td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
+  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
    let t=ra==null?'':` title="${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} the 70th-percentile del qty"`;
    html+=`<td><div class="box ${cl}"${t}>`+(px?`<span class="px" title="High">${fmtP(c[F.high])}</span><span class="px" title="Low">${fmtP(c[F.low])}</span><span class="px" title="Close">${fmtP(c[F.close])}</span>`:'')+`<span class="dq ${ra>1?'up':''}" title="Del qty (lakhs): yellow when above Normal high">${fmtL(c[F.del])}</span><span class="dp ${dc}" title="Del % ${fmtP(dp)}">${dp==null?'–':Math.round(dp)}</span><span class="am" title="Del amount (Cr)">${fmtP(amtCr(c))}</span><span class="vw" title="VWAP">${fmtP(c[F.vwap])}</span><span class="nr" title="Normal high: 70th-percentile del qty (L)">${fmtL(r.p70)}</span><span class="nr" title="Normal low: lowest del qty (L)">${fmtL(r.low)}</span></div></td>`}
   html+='</tr>'}
- if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+5}">Showing first ${cap} of ${list.length}. Narrow with filters.</td></tr>`;
+ if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+4}">Showing ${cap} of ${list.length} stocks. <button class="secondary" id="more">Show 300 more</button></td></tr>`;
  $('tbody').innerHTML=html;
- document.querySelectorAll('td.inc input').forEach(el=>el.onchange=()=>{let k=el.dataset.k;if(el.checked){excluded.delete(k);if(el.dataset.low)forcedInc.add(k)}else{excluded.add(k);forcedInc.delete(k)}save('delivery-pulse-excluded',[...excluded]);save('delivery-pulse-forced-inc',[...forcedInc]);render()});
  status()}
 function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.status||'')+(dataset.updated?' · updated '+new Date(dataset.updated).toLocaleString('en-IN'):'');s.classList.toggle('watch-error',/Import issue|unavailable|not connected/i.test(w.status||''));if(document.activeElement!==$('watch-path'))$('watch-path').value=w.path||''}
 async function load(){try{let r=await fetch('data.json?t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);dataset=fixTT(await r.json());render()}catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}}
@@ -200,7 +193,6 @@ function connect_unused(){let s=$('watch-status');s.textContent='Connecting…';
 $('menu-min').addEventListener('change',()=>{colMin[menuCol]=+$('menu-min').value;render()});
 $('sort').addEventListener('change',()=>{colSort=null});
 ['sort','days','filter-above','show-px'].forEach(id=>$(id).addEventListener('change',render));
-$('bulk').onclick=()=>{visible.forEach(r=>{let k=key(r);if(activeTab!=='included'){excluded.delete(k);if(r.lowDel||r.bigAmt)forcedInc.add(k)}else{excluded.add(k);forcedInc.delete(k)}});save('delivery-pulse-excluded',[...excluded]);save('delivery-pulse-forced-inc',[...forcedInc]);render()};
 $('refresh').onclick=load;
 seriesUI();load();setInterval(load,300000);
 </script></body></html>
