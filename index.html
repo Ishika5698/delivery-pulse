@@ -22,26 +22,26 @@ button{border:0;border-radius:8px;background:#183f2d;color:#fff;padding:8px 12px
 .scroll{flex:1;min-height:0;overflow:auto}
 table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 thead th{position:sticky;top:0;z-index:2;background:#f6f9f6;color:#5b6a60;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:750;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.15}
-th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:150px;max-width:150px;text-align:left;border-right:1px solid var(--line)}
-th.rp,td.rp{position:sticky;left:150px;z-index:1;background:#fff;min-width:56px;max-width:56px;text-align:center;font-size:11px;font-weight:700}
-th.cnt,td.cnt{position:sticky;z-index:1;background:#fff;min-width:62px;max-width:62px;text-align:center}td.cnt{font-weight:750;font-size:13px}td.cnt.hot{color:var(--green)}
-th.c1,td.c1{left:206px}th.c2,td.c2{left:268px}
-th.nm,td.nm{position:sticky;left:330px;z-index:1;background:#fff;min-width:142px;max-width:142px;text-align:center;border-right:1px solid var(--line)}thead th.nm{z-index:3;background:#f6f9f6;text-transform:none;font-size:11.5px}
-.nb{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:10.5px}.nb span{padding:2px 4px;text-align:right;white-space:nowrap;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1}.nb span:nth-child(2n){border-right:0;font-weight:700}.nb span:nth-last-child(-n+2){border-bottom:0}.nb .h{color:#b85c0c}.nb .l{color:#c4006b}
+th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:148px;max-width:148px;text-align:left;border-right:1px solid var(--line)}
+th.rp,td.rp{position:sticky;left:148px;z-index:1;background:#fff;min-width:54px;max-width:54px;text-align:center;font-size:10px;font-weight:700}
+th.cnt,td.cnt{position:sticky;z-index:1;background:#fff;min-width:44px;max-width:44px;text-align:center}thead th.cnt{text-transform:none;font-size:11px}tbody td.rp{padding:2px 0}td.cnt{font-weight:750;font-size:13px}td.cnt.hot{color:var(--green)}
+th.c1,td.c1{left:202px}th.c2,td.c2{left:246px}
+th.nm,td.nm{position:sticky;left:290px;z-index:1;background:#fff;min-width:112px;max-width:112px;text-align:center;border-right:1px solid var(--line)}thead th.nm{z-index:3;background:#f6f9f6;text-transform:none;font-size:11.5px}
+.nb{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:10.5px}.nb span{padding:2px 4px;text-align:right;white-space:nowrap;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1}.nb span:nth-child(2n){border-right:0;font-weight:700}.nb span:nth-last-child(-n+2){border-bottom:0}.nb .h{color:#b85c0c}.nb .l{color:#b85c0c}
 @media(max-width:720px){th.nm,td.nm{position:static}thead th.nm{position:sticky;left:auto;z-index:2}}
 
 thead th.stk,thead th.rp,thead th.cnt{z-index:3;background:#f6f9f6}
-tbody td{border-bottom:1px solid #edf1ed;padding:3px 4px;vertical-align:middle}tbody tr:hover td{background:#fafcfa}
+tbody td{border-bottom:1px solid #edf1ed;padding:2px 3px;vertical-align:middle}tbody tr:hover td{background:#fafcfa}
 td.stk b{display:block;font-size:12px;cursor:pointer}td.stk b:hover{text-decoration:underline}td.stk .meta{font-size:10px;color:var(--muted)}td.stk .ser{display:inline-block;font-size:9px;font-weight:700;background:#eef4ef;color:#2a5a3d;border-radius:4px;padding:0 4px;margin-right:4px}
 .hbtn{background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:10px;margin-top:3px}.hbtn.on{background:#183f2d;color:#fff}
 .menu{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #163b2425;padding:6px;width:190px;display:none}.menu button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);padding:7px 9px;font-weight:500}.menu button:hover{background:#f1f6f2}.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}.menu label{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font-size:12px}
-.mv{display:block;max-width:140px;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:10px;margin-top:3px}.mv:hover{background:#eef4ef}.mv.on{background:#fff4c2;border-color:#e6cf6a;color:#5a4500}
+.mv{display:block;max-width:138px;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#2a5a3d;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:10px;margin-top:3px}.mv:hover{background:#eef4ef}.mv.on{background:#fff4c2;border-color:#e6cf6a;color:#5a4500}
 #mvmenu{max-height:70vh;overflow:auto}#mvmenu .cur{background:#e3f0e7;font-weight:700}.tab .tx{font-style:normal;margin-left:6px;padding:0 4px;border-radius:4px;opacity:.45}.tab .tx:hover{background:#f6d9d5;color:#a13530;opacity:1}#delmenu{width:230px}#delmenu .mh,#mvmenu .mh{padding:4px 9px;font-size:11px;color:var(--muted)}#mvmenu .nt{display:flex;gap:5px;padding:4px 6px}#mvmenu .nt input{min-width:0;flex:1;padding:5px 7px}#mvmenu .nt button{width:auto;background:#183f2d;color:#fff;padding:5px 9px}
 .vwp{width:330px;padding:12px}.vwp .ln{display:flex;gap:7px;align-items:center;margin-top:9px;font-size:12px}.vwp .ln .input{min-width:0;flex:1}.vwp .hint{font-size:11px;color:var(--muted);margin-top:9px}.vwp .go{width:100%;margin-top:10px}.vwp .ru{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:3px 0}.vwp .ru button{padding:2px 8px}
-th.day{min-width:208px;text-align:center}
-.box{display:grid;grid-template-columns:74px 1fr 1fr;width:200px;border:1px solid #e6ece7;border-left:4px solid #e6ece7;border-radius:5px;overflow:hidden;font-size:10.5px}
+th.day{min-width:190px;text-align:center}
+.box{display:grid;grid-template-columns:66px 1fr 1fr;width:184px;border:1px solid #e6ece7;border-left:4px solid #e6ece7;border-radius:5px;overflow:hidden;font-size:10.5px}
 .box span{padding:1px 4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #f2f4f2}
-.box{border:1px solid #c9d3cc}.box span{border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;padding:2px 4px}.box span:nth-child(3n){border-right:0}.box span:nth-last-child(-n+3){border-bottom:0}
+.box{border:1px solid #c9d3cc}.box span{border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;padding:2px 3px}.box span:nth-child(3n){border-right:0}.box span:nth-last-child(-n+3){border-bottom:0}
 .box.high{border-left-color:#7ccf95}.box.very-high{border-left-color:#1f8a4c}
 .box .dq{background:#fff;font-weight:700;color:#14221c}.box .dq.up{background:#ffe066;color:#5a4500}.box .dp{color:#444}.box .dp.y60{background:#ffe066;font-weight:700}.box .dp.y40{background:#fff4c2}
 .box .am{background:#eaf2ff;color:#1d5fbf;font-weight:700}.box .vw{background:#f3ecfb;color:#6b3fa0;font-weight:700}.box .px{color:#555;background:#fafafa}.box .nr{color:#3d5a48;background:#fff}
@@ -145,10 +145,10 @@ function showChart(k,ev){let r=visible.find(x=>key(x)===k),tip=$('chart');if(!r)
  s+=`<path d="${base}" fill="none" stroke="#e07a1f" stroke-width="1.6" stroke-dasharray="4 2"/>`;
  pts.forEach((p,j)=>{if(p.b!=null)s+=`<circle cx="${x(j)}" cy="${ya(p.b)}" r="3" fill="transparent"><title>${p.d}: DelAH amt ₹${n2.format(p.b)} Cr (DelAH × VWAP)</title></circle>`});
  let lowP='';pts.forEach((p,j)=>{if(p.lo!=null)lowP+=(lowP?'L':'M')+x(j).toFixed(1)+' '+ya(p.lo).toFixed(1)});
- s+=`<path d="${lowP}" fill="none" stroke="#e0007a" stroke-width="2.4" stroke-dasharray="6 2"/>`;
+ s+=`<path d="${lowP}" fill="none" stroke="#e07a1f" stroke-width="2.2"/>`;
  pts.forEach((p,j)=>{if(p.lo!=null)s+=`<circle cx="${x(j)}" cy="${ya(p.lo)}" r="3" fill="transparent"><title>${p.d}: DelAL amt ₹${n2.format(p.lo)} Cr (DelAL × VWAP)</title></circle>`});
  let step=Math.ceil(n/8);pts.forEach((p,j)=>{if(j%step===0||(j===n-1&&(n-1)%step>=step/2))s+=`<text x="${x(j)}" y="${H-B+14}" text-anchor="middle" fill="#6f7d74">${p.d}</text>`});
- s+=`<text x="${L}" y="12" fill="#6b3fa0" font-weight="700">— VWAP (₹)</text><text x="${L}" y="25" fill="#e07a1f" font-weight="700">- - DelAH × VWAP (Cr)</text><text x="${L+iw}" y="25" text-anchor="end" fill="#e0007a" font-weight="700">- - DelAL × VWAP (Cr)</text><text x="${L+iw}" y="12" text-anchor="end" fill="#1d5fbf" font-weight="700">▮ Amt (Cr)</text></svg>`;
+ s+=`<text x="${L}" y="12" fill="#6b3fa0" font-weight="700">— VWAP (₹)</text><text x="${L}" y="25" fill="#e07a1f" font-weight="700">- - DelAH × VWAP (Cr)</text><text x="${L+iw}" y="25" text-anchor="end" fill="#e07a1f" font-weight="700">— DelAL × VWAP (Cr)</text><text x="${L+iw}" y="12" text-anchor="end" fill="#1d5fbf" font-weight="700">▮ Amt (Cr)</text></svg>`;
  tip.innerHTML=`<div class="ch-t">${r.symbol} <span>${r.series} · last ${n} trading days</span></div>`+s;tip.style.display='block';
  let cell=ev.target.closest('td.stk')?.getBoundingClientRect(),px=cell?cell.right+4:ev.clientX+6,py=Math.min(cell?cell.top:ev.clientY,innerHeight-H-50);if(px>innerWidth-W-30)px=innerWidth-W-30;tip.style.left=Math.max(8,px)+'px';tip.style.top=Math.max(8,py)+'px'}
 function dataLabel2(j){return dateLabel(dataset.dates[curWin[j]])}
@@ -240,14 +240,14 @@ function render(){if(!dataset)return;let all=dataset.dates;
  $('tabs').innerHTML=openTabs().filter(([t])=>t!=='excluded'||counts[t]||t===activeTab).map(([t,l])=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${esc(l)}<span>${counts[t]}</span>${t==='included'?'':`<i class="tx" data-x="${t}" title="Delete this tab">×</i>`}</button>`).join('')+(mine.hidden.length?`<button class="tab" id="tab-back">Deleted tabs (${mine.hidden.length}) ▾</button>`:'');tabCounts=counts;
  $('tabs').querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=e=>{if(e.target.closest('.tx'))return;activeTab=b.dataset.tab;rowCap=300;render()});
  $('dates-count').textContent=win.length;$('stocks-count').textContent=n0.format(list.length);$('latest-date').textContent=dateLabel(all[win.at(-1)]);$('oldest-date').textContent=dateLabel(all[win[0]]);
- let hidden=dataset.rows.filter(r=>!SERIES.includes(r.series)).length;
+ let hidden=dataset.hidden;
  $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
  let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
- $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th><th class="nm" title="Top: DelAH (lakh) and the average of DelAH × VWAP ÷ 1 crore. Bottom: the same for DelAL.">DelAH<br>DelAL</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
+ $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="cnt c1" title="Days with del qty above DelAH">&gt;Vol<br>${hb('volCnt')}</th><th class="cnt c2" title="Days with Del % above 60">&gt;Del%<br>${hb('delCnt')}</th><th class="nm" title="Top: DelAH (lakh) and the average of DelAH × VWAP ÷ 1 crore. Bottom: the same for DelAL.">DelAH<br>DelAL</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
  if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+5}">${activeTab==='included'?'Every stock is in one of the delivery tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
  let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
-  let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
+  let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:dataset.pricesIn?'no price data':'loading prices…';
   html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td><td class="nm"><div class="nb"><span class="h" title="DelAH">${fmtL(r.p70)}</span><span class="h" title="Average of DelAH × VWAP (Cr)">${fmtP(r.avgHigh)}</span><span class="l" title="DelAL">${fmtL(r.low)}</span><span class="l" title="Average of DelAL × VWAP (Cr)">${fmtP(r.avgLow)}</span></div></td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
@@ -258,8 +258,18 @@ function render(){if(!dataset)return;let all=dataset.dates;
  $('tbody').innerHTML=html;
  status()}
 function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.status||'')+(dataset.updated?' · updated '+new Date(dataset.updated).toLocaleString('en-IN'):'');s.classList.toggle('watch-error',/Import issue|unavailable|not connected/i.test(w.status||''));if(document.activeElement!==$('watch-path'))$('watch-path').value=w.path||''}
-async function load(){try{let r=await fetch('data.json?t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);dataset=fixTT(await r.json());render()}catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}}
-function connect_unused(){let s=$('watch-status');s.textContent='Connecting…';s.classList.remove('watch-error');google.script.run.withSuccessHandler(n=>{s.textContent='Connected to "'+n+'" · loading files…';load()}).withFailureHandler(e=>{s.textContent=e.message;s.classList.add('watch-error')}).setFolder($('watch-path').value)}
+/* The data comes in two small files made by build_data.py: days.json (VWAP, del qty, del %) is shown first, prices.json (high, low, close) is filled in right after.
+   'no-cache' makes the browser ask if the file changed, so an unchanged file is not downloaded again. */
+async function getJson(f){let r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function undelta(a){let p=0;return a.map(v=>v==null?null:(p+=v)/100)}
+function unpackDays(d){return{updated:d.updated,watch:d.watch,dates:d.dates,uploads:{length:d.files},hidden:d.hidden,pricesIn:false,
+ rows:d.rows.map(([symbol,series,has,vw,del,dp])=>{let v=undelta(vw);return{symbol,series,cells:v.map((x,j)=>has===1||has[j]?[null,null,null,null,x,null,del[j],dp[j],null]:null)}})}}
+function addPrices(ds,p){if(p.updated!==ds.updated||p.rows.length!==ds.rows.length)return false;
+ p.rows.forEach((cols,i)=>{let[h,l,c]=cols.map(undelta);ds.rows[i].cells.forEach((x,j)=>{if(x){x[F.high]=h[j];x[F.low]=l[j];x[F.close]=c[j]}})});return ds.pricesIn=true}
+let loading=false;
+async function load(){if(loading)return;loading=true;try{let d=await getJson('days.json');if(dataset?.updated!==d.updated){dataset=unpackDays(d);render()}else status();
+  if(!dataset.pricesIn&&addPrices(dataset,await getJson('prices.json')))render()}
+ catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}finally{loading=false}}
 ['vw-min','vw-max','dp-min','dp-max','am-min','am-max'].forEach(id=>$(id).addEventListener('input',render));
 $('menu-min').addEventListener('change',()=>{colMin[menuCol]=+$('menu-min').value;render()});
 $('sort').addEventListener('change',()=>{colSort=null});

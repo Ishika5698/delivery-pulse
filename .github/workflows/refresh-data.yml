@@ -14,17 +14,12 @@ jobs:
       - name: Download data from Apps Script (reads the Drive folder)
         run: |
           curl -sSfL "https://script.google.com/macros/s/AKfycbxDvXmol40LjR4WHG4Rndz3iwfh7gD52lwlzKjDrx4QwNpQpH5WYUVmL4m8kARQQf7myg/exec?format=json" -o raw.json
-          python3 - <<'PY'
-          import json, datetime
-          d = json.load(open('raw.json'))
-          assert d.get('dates') and d.get('rows'), 'no data returned'
-          d['updated'] = datetime.datetime.utcnow().isoformat() + 'Z'
-          json.dump(d, open('data.json', 'w'), separators=(',', ':'))
-          PY
+          python3 build_data.py raw.json
           rm raw.json
       - name: Save if changed
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git add data.json
+          git rm -q --ignore-unmatch data.json   # old single file, no longer used
+          git add days.json prices.json
           git diff --cached --quiet || git commit -m "Refresh data" && git push
