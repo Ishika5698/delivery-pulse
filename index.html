@@ -23,9 +23,9 @@ button{border:0;border-radius:8px;background:#183f2d;color:#fff;padding:8px 12px
 table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 thead th{position:sticky;top:0;z-index:2;background:#f6f9f6;color:#5b6a60;font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:750;padding:6px 4px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.15}
 th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:148px;max-width:148px;text-align:left;border-right:1px solid var(--line)}
-th.gx,td.gx{position:sticky;left:148px;z-index:1;background:#fff;min-width:252px;max-width:252px;border-right:1px solid var(--line)}thead th.gx{z-index:3;background:#f6f9f6;text-transform:none;font-size:11px}
-/* Left grid: RANGE | >VOL over >Del% | DelAH ValH over DelAL ValL */
-.gr{display:grid;grid-template-columns:64px 66px 54px 60px;border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:10.5px;text-align:center}.gr>*{padding:2px 3px;white-space:nowrap;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;display:flex;align-items:center;justify-content:center;gap:3px}
+th.gx,td.gx{position:sticky;left:148px;z-index:1;background:#fff;min-width:264px;max-width:264px;border-right:1px solid var(--line)}thead th.gx{z-index:3;background:#f6f9f6;text-transform:none;font-size:11px}
+/* Left grid: RANGE | >VOL over >Amount | DelAH ValH over DelAL ValL */
+.gr{display:grid;grid-template-columns:64px 78px 54px 60px;border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:10.5px;text-align:center}.gr>*{padding:2px 3px;white-space:nowrap;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;display:flex;align-items:center;justify-content:center;gap:3px}
 .gr .rg{grid-row:span 2;border-bottom:0;font-weight:700}.gr .e{border-right:0}.gr .b{border-bottom:0}td .gr .n{font-weight:750;font-size:12px}td .gr .hot{color:var(--green)}td .gr .d{color:#b85c0c;justify-content:flex-end}td .gr .e{font-weight:700}
 th .gr>*{flex-wrap:wrap;letter-spacing:0}th .gr .hbtn{margin:0;padding:0 4px}
 @media(max-width:720px){th.gx,td.gx{position:static}thead th.gx{position:sticky;left:auto;z-index:2}}
@@ -81,7 +81,7 @@ th.day{min-width:142px;text-align:center}
  <span class="spacer"></span>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). RANGE = (highest HIGH − lowest LOW) ÷ lowest LOW, in %. &gt;VOL = days with del qty above DelAH. &gt;Del% = days with Del % above 60. DelAH / DelAL = normal highest (70th percentile) and lowest del qty, in lakh; ValH / ValL = their average value in Cr. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Delivery tabs: each day's del qty is put in a range (below 75K, 75K–2 lakh, 2–5 lakh, 5–10 lakh, above 10 lakh) and the stock goes to the range with the most days. Included = stocks with no delivery data. Use the button under a stock name to move it to another tab, or tick several stocks and move them together; your moves and Not needed tabs are saved in this browser only. Day box: [High · Low · Close when ticked] / Del qty (L) · Del % / VWAP · Amt (Cr). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last N trading days (Sat, Sun and listed NSE holidays skipped). RANGE = (highest HIGH − lowest LOW) ÷ lowest LOW, in %. &gt;VOL = days with del qty above DelAH. &gt;Amount = days with Amt (Cr) above ValH. DelAH / DelAL = normal highest (70th percentile) and lowest del qty, in lakh; ValH / ValL = their average value in Cr. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Delivery tabs: each day's del qty is put in a range (below 75K, 75K–2 lakh, 2–5 lakh, 5–10 lakh, above 10 lakh) and the stock goes to the range with the most days. Included = stocks with no delivery data. Use the button under a stock name to move it to another tab, or tick several stocks and move them together; your moves and Not needed tabs are saved in this browser only. Day box: [High · Low · Close when ticked] / Del qty (L) · Del % / VWAP · Amt (Cr). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="selbar" role="status"><strong id="sel-n"></strong><button type="button" id="sel-move">Move to tab ▾</button><button type="button" class="x" id="sel-clear">Clear</button></div><div id="mvmenu" class="menu"></div><div id="delmenu" class="menu"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
@@ -110,7 +110,7 @@ function place(r){let m=mine.moves[r.symbol];if(m)return m;let u=mine.rules.find
 function newTab(name){let label=name.trim(),t=allTabs().find(([,l])=>l.toLowerCase()===label.toLowerCase());if(t){mine.hidden=mine.hidden.filter(h=>h!==t[0]);return t[0]}
  let id='u'+Date.now();mine.tabs.push({id,label});return id}
 function dropTab(id){mine.tabs=mine.tabs.filter(t=>t.id!==id);mine.rules=mine.rules.filter(u=>u.tab!==id);for(let s in mine.moves)if(mine.moves[s]===id)delete mine.moves[s];if(activeTab===id)activeTab=null}
-let rowCap=300,curWin=[],dataset,activeTab=null,visible=[],colMin={volCnt:0,delCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
+let rowCap=300,curWin=[],dataset,activeTab=null,visible=[],colMin={volCnt:0,amtCnt:0,rngPct:0},colSort=null,menuCol=null,expanded=new Set();
 let seriesOn=new Set(['EQ','BE']);
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
@@ -215,10 +215,10 @@ $('nn-list').onclick=e=>{let b=e.target.closest('button');if(!b)return;e.stopPro
 function analyse(r,win){
  let cells=win.map(i=>r.cells[i]),have=cells.filter(Boolean);
  let dels=have.map(c=>c[F.del]).filter(v=>v!=null).sort((a,b)=>a-b),p70=pct70(dels),low=dels.length?dels[0]:null;
- let amts=[],dpSum=0,dpN=0,volCnt=0,delCnt=0,lo=Infinity,hi=-Infinity,ratios=[];
+ let amts=[],dpSum=0,dpN=0,volCnt=0,lo=Infinity,hi=-Infinity,ratios=[];
  for(let c of cells){if(!c){ratios.push(null);continue}
   let q=c[F.del],ra=(q==null||p70==null)?null:(p70>0?q/p70:(q>0?Infinity:0));ratios.push(ra);if(ra>1)volCnt++;
-  let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;
+  let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}
   let am=amtCr(c);if(am!=null)amts.push(am);
   let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
  /* Average over the days of (DelAH or DelAL × that day's VWAP); the normals are fixed, so this is normal × average VWAP. */
@@ -227,7 +227,8 @@ function analyse(r,win){
  let lastC=[...cells].reverse().find(Boolean);
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:delTab(dels)??'included',p70,low,avgHigh:avgVw!=null&&p70!=null?p70*avgVw/1e7:null,avgLow:avgVw!=null&&low!=null?low*avgVw/1e7:null,volCnt,delCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ let avgHigh=avgVw!=null&&p70!=null?p70*avgVw/1e7:null,amtCnt=avgHigh==null?0:amts.filter(a=>a>avgHigh).length;
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:delTab(dels)??'included',p70,low,avgHigh,avgLow:avgVw!=null&&low!=null?low*avgVw/1e7:null,volCnt,amtCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
@@ -243,7 +244,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let amOk=r=>(isNaN(amn)||(r.avgAmt!=null&&r.avgAmt>=amn))&&(isNaN(amx)||(r.avgAmt!=null&&r.avgAmt<=amx));
  rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>{r.auto=r.tab;r.tab=place(r);counts[r.tab]++});if(!activeTab)activeTab=(openTabs().find(([t])=>counts[t])||TABS[0])[0];
  let above=$('filter-above').checked;
- let list=rows.filter(r=>r.tab===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.delCnt>=colMin.delCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
+ let list=rows.filter(r=>r.tab===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.amtCnt>=colMin.amtCnt&&(!colMin.rngPct||(r.rngPct??-1)>=colMin.rngPct));
  let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,rp:r=>r.rngPct??-1}[m];
  if(colSort){let f=colSort.col,d=colSort.dir==='asc'?1:-1;list.sort((a,b)=>d*((a[f]??-1)-(b[f]??-1))||a.symbol.localeCompare(b.symbol))}else list.sort((a,b)=>(by?(by(b)-by(a)):0)||a.symbol.localeCompare(b.symbol));
  visible=list;
@@ -253,12 +254,12 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let hidden=dataset.hidden;
  $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
  let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
- $('thead').innerHTML=`<tr><th class="stk"><label class="pr"><input type="checkbox" class="pk" id="pk-all" title="Select every stock in this tab">Stock · price range</label></th><th class="gx"><div class="gr"><span class="rg" title="(Highest high − lowest low) ÷ lowest low">RANGE ${hb('rngPct')}</span><span title="Days with del qty above DelAH">&gt;VOL ${hb('volCnt')}</span><span title="DelAH in lakh">DelAH</span><span class="e" title="Average of DelAH × VWAP ÷ 1 crore">ValH</span><span class="b" title="Days with Del % above 60">&gt;Del% ${hb('delCnt')}</span><span class="b" title="DelAL in lakh">DelAL</span><span class="b e" title="Average of DelAL × VWAP ÷ 1 crore">ValL</span></div></th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
+ $('thead').innerHTML=`<tr><th class="stk"><label class="pr"><input type="checkbox" class="pk" id="pk-all" title="Select every stock in this tab">Stock · price range</label></th><th class="gx"><div class="gr"><span class="rg" title="(Highest high − lowest low) ÷ lowest low">RANGE ${hb('rngPct')}</span><span title="Days with del qty above DelAH">&gt;VOL ${hb('volCnt')}</span><span title="DelAH in lakh">DelAH</span><span class="e" title="Average of DelAH × VWAP ÷ 1 crore">ValH</span><span class="b" title="Days with Amt (Cr) above ValH">&gt;Amount ${hb('amtCnt')}</span><span class="b" title="DelAL in lakh">DelAL</span><span class="b e" title="Average of DelAL × VWAP ÷ 1 crore">ValL</span></div></th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
  if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+2}">${activeTab==='included'?'Every stock is in one of the delivery tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;selUI();status();return}
  let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:dataset.pricesIn?'no price data':'loading prices…';
-  html+=`<tr><td class="stk"><div class="pr"><input type="checkbox" class="pk" data-p="${esc(k)}" aria-label="Select ${esc(k)}" ${picked.has(k)?'checked':''}><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b></div><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="gx"><div class="gr"><span class="rg" title="RANGE">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</span><span class="n ${r.volCnt?'hot':''}" title=">VOL">${r.volCnt}</span><span class="d" title="DelAH (L)">${fmtL(r.p70)}</span><span class="d e" title="ValH (Cr)">${fmtP(r.avgHigh)}</span><span class="n b ${r.delCnt?'hot':''}" title=">Del%">${r.delCnt}</span><span class="d b" title="DelAL (L)">${fmtL(r.low)}</span><span class="d b e" title="ValL (Cr)">${fmtP(r.avgLow)}</span></div></td>`;
+  html+=`<tr><td class="stk"><div class="pr"><input type="checkbox" class="pk" data-p="${esc(k)}" aria-label="Select ${esc(k)}" ${picked.has(k)?'checked':''}><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b></div><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="gx"><div class="gr"><span class="rg" title="RANGE">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</span><span class="n ${r.volCnt?'hot':''}" title=">VOL">${r.volCnt}</span><span class="d" title="DelAH (L)">${fmtL(r.p70)}</span><span class="d e" title="ValH (Cr)">${fmtP(r.avgHigh)}</span><span class="n b ${r.amtCnt?'hot':''}" title=">Amount">${r.amtCnt}</span><span class="d b" title="DelAL (L)">${fmtL(r.low)}</span><span class="d b e" title="ValL (Cr)">${fmtP(r.avgLow)}</span></div></td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',am=amtCr(c),dp=c[F.dper],dc=dp>=60?'y60':'';
    let t=`Del qty ${fmtL(c[F.del])} L · Del % ${dp==null?'–':Math.round(dp)}`+(ra==null?'':` · ${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} DelAH`);
