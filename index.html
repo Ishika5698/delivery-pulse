@@ -258,21 +258,21 @@ function render(){if(!dataset)return;let all=dataset.dates;
  $('tbody').innerHTML=html;
  status()}
 function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.status||'')+(dataset.updated?' · updated '+new Date(dataset.updated).toLocaleString('en-IN'):'');s.classList.toggle('watch-error',/Import issue|unavailable|not connected/i.test(w.status||''));if(document.activeElement!==$('watch-path'))$('watch-path').value=w.path||''}
-/* The data comes in two small files made by build_data.py: days.json (VWAP, del qty, del %) is shown first, prices.json (high, low, close) is filled in right after.
-   'no-cache' makes the browser ask if the file changed, so an unchanged file is not downloaded again. */
-async function getJson(f){let r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+/* latest.json names the newest version; its stocks come in small parts that download side by side (see build_data.py).
+   Delivery parts (d) are shown first, price parts (p: high, low, close) are filled in right after. Part files never change, so the browser keeps them. */
+async function getJson(f,opt){let r=await fetch(f,opt);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const getParts=async(m,k)=>(await Promise.all(Array.from({length:m.parts},(_,i)=>getJson(`data/${m.v}-${k}${String(i).padStart(2,'0')}.json`)))).flat();
 function undelta(a){let p=0;return a.map(v=>v==null?null:(p+=v)/100)}
-function unpackDays(d){return{updated:d.updated,watch:d.watch,dates:d.dates,uploads:{length:d.files},hidden:d.hidden,pricesIn:false,
- rows:d.rows.map(([symbol,series,has,vw,del,dp])=>{let v=undelta(vw);return{symbol,series,cells:v.map((x,j)=>has===1||has[j]?[null,null,null,null,x,null,del[j],dp[j],null]:null)}})}}
-function addPrices(ds,p){if(p.updated!==ds.updated||p.rows.length!==ds.rows.length)return false;
- p.rows.forEach((cols,i)=>{let[h,l,c]=cols.map(undelta);ds.rows[i].cells.forEach((x,j)=>{if(x){x[F.high]=h[j];x[F.low]=l[j];x[F.close]=c[j]}})});return ds.pricesIn=true}
+function unpackDays(d,rows){return{v:d.v,updated:d.updated,watch:d.watch,dates:d.dates,uploads:{length:d.files},hidden:d.hidden,pricesIn:false,
+ rows:rows.map(([symbol,series,has,vw,del,dp])=>{let v=undelta(vw);return{symbol,series,cells:v.map((x,j)=>has===1||has[j]?[null,null,null,null,x,null,del[j],dp[j],null]:null)}})}}
+function addPrices(ds,rows){
+ rows.forEach((cols,i)=>{let[h,l,c]=cols.map(undelta);ds.rows[i].cells.forEach((x,j)=>{if(x){x[F.high]=h[j];x[F.low]=l[j];x[F.close]=c[j]}})});ds.pricesIn=true}
 let loading=false;
-async function load(){if(loading)return;loading=true;try{let show=d=>{if(!dataset||d.updated>dataset.updated){dataset=unpackDays(d);render()}else status()};
-  show(await getJson('days.json'));
-  if(!dataset.pricesIn){let p=await getJson('prices.json');
-   /* Just after a refresh one file can be newer than the other for a few minutes: fetch the matching version of the older one. */
-   if(p.updated>dataset.updated)show(await getJson('days.json?v='+p.updated));else if(p.updated<dataset.updated)p=await getJson('prices.json?v='+dataset.updated);
-   if(addPrices(dataset,p))render()}}
+async function load(){if(loading)return;loading=true;try{let m=await getJson('latest.json',{cache:'no-cache'});
+  if(!dataset||m.v>dataset.v||!dataset.pricesIn){if(dataset&&m.v<dataset.v)m=dataset.meta;
+   let prices=getParts(m,'p');prices.catch(()=>{});
+   if(dataset?.v!==m.v){let d=unpackDays(m,await getParts(m,'d'));d.meta=m;dataset=d;render()}
+   addPrices(dataset,await prices);render()}else status()}
  catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}finally{loading=false}}
 ['vw-min','vw-max','dp-min','dp-max','am-min','am-max'].forEach(id=>$(id).addEventListener('input',render));
 $('menu-min').addEventListener('change',()=>{colMin[menuCol]=+$('menu-min').value;render()});

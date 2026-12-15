@@ -1,11 +1,14 @@
-"""Turn the full export from Apps Script into the two small files the page downloads.
-   days.json   - last 60 sessions: VWAP, DEL QTY, DEL % (shown first)
-   prices.json - last 60 sessions: High, Low, Close (loaded right after)
+"""Turn the full export from Apps Script into the small files the page downloads.
+   latest.json              - which version is newest, its dates and status (tiny, always checked first)
+   data/<version>-dNN.json  - last 60 sessions: VWAP, DEL QTY, DEL % (shown first)
+   data/<version>-pNN.json  - the same stocks: High, Low, Close (filled in right after)
+   GitHub Pages sends each uncached file slowly, so the rows are split into PARTS files that download side by side.
+   The version is in the file name, so parts of two refreshes can never be mixed. The previous version is kept for pages still loading it.
    Numbers are exact: VWAP and prices are stored in paise as the change from the previous day.
    Usage: python3 build_data.py raw.json"""
-import datetime, json, sys
+import datetime, glob, json, os, re, sys
 
-KEEP_DAYS, SERIES = 60, ("EQ", "BE", "SM", "ST")   # the page offers 30 and 60 days and these series
+PARTS, KEEP_DAYS, SERIES = 20, 60, ("EQ", "BE", "SM", "ST")   # the page offers 30 and 60 days and these series
 HIGH, LOW, CLOSE, VWAP, TRD, DEL, DPER = 1, 2, 3, 4, 5, 6, 7
 
 
@@ -43,13 +46,28 @@ def build(d, now):
         days.append([r["symbol"], r["series"], has, delta(get(VWAP)), dels, dper])
         prices.append([delta(get(HIGH)), delta(get(LOW)), delta(get(CLOSE))])
     hidden = sum(r["series"] not in SERIES for r in d["rows"])
-    return ({"updated": now, "watch": {"status": (d.get("watch") or {}).get("status", "")},
-             "dates": d["dates"][-KEEP_DAYS:], "files": len(d.get("uploads") or d["dates"]), "hidden": hidden, "rows": days},
-            {"updated": now, "rows": prices})
+    version = re.sub(r"\D", "", now)[:14]
+    latest = {"v": version, "parts": PARTS, "updated": now, "watch": {"status": (d.get("watch") or {}).get("status", "")},
+              "dates": d["dates"][-KEEP_DAYS:], "files": len(d.get("uploads") or d["dates"]), "hidden": hidden}
+    return latest, days, prices
+
+
+def save(name, part):
+    with open(name, "w") as f:
+        json.dump(part, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
     raw = json.load(open(sys.argv[1]))
     now = raw.get("updated") or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    for name, part in zip(("days.json", "prices.json"), build(raw, now)):
-        json.dump(part, open(name, "w"), separators=(",", ":"))
+    latest, days, prices = build(raw, now)
+    os.makedirs("data", exist_ok=True)
+    size = -(-len(days) // PARTS)
+    for n in range(PARTS):
+        save(f"data/{latest['v']}-d{n:02}.json", days[n * size:(n + 1) * size])
+        save(f"data/{latest['v']}-p{n:02}.json", prices[n * size:(n + 1) * size])
+    save("latest.json", latest)
+    versions = sorted({os.path.basename(f).split("-")[0] for f in glob.glob("data/*-*.json")})
+    for old in versions[:-2]:
+        for f in glob.glob(f"data/{old}-*.json"):
+            os.remove(f)
