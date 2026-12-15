@@ -261,7 +261,11 @@ function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.s
 /* latest.json names the newest version; its stocks come in small parts that download side by side (see build_data.py).
    Delivery parts (d) are shown first, price parts (p: high, low, close) are filled in right after. Part files never change, so the browser keeps them. */
 async function getJson(f,opt){let r=await fetch(f,opt);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-const getParts=async(m,k)=>(await Promise.all(Array.from({length:m.parts},(_,i)=>getJson(`data/${m.v}-${k}${String(i).padStart(2,'0')}.json`)))).flat();
+/* GitHub Pages sends these files slowly, so they come from jsDelivr, a public CDN that mirrors this public repo (m.sha = the commit holding this version).
+   If jsDelivr is blocked or takes over 8 seconds, the same file is loaded from this site instead. */
+function getPart(m,f){if(!m.sha)return getJson(f);let cdn=getJson(`https://cdn.jsdelivr.net/gh/Ishika5698/delivery-pulse@${m.sha}/${f}`),timer;
+ let own=new Promise(go=>{timer=setTimeout(go,8000);cdn.then(()=>clearTimeout(timer),()=>{clearTimeout(timer);go()})}).then(()=>getJson(f));return Promise.any([cdn,own])}
+const getParts=async(m,k)=>(await Promise.all(Array.from({length:m.parts},(_,i)=>getPart(m,`data/${m.v}-${k}${String(i).padStart(2,'0')}.json`)))).flat();
 function undelta(a){let p=0;return a.map(v=>v==null?null:(p+=v)/100)}
 function unpackDays(d,rows){return{v:d.v,updated:d.updated,watch:d.watch,dates:d.dates,uploads:{length:d.files},hidden:d.hidden,pricesIn:false,
  rows:rows.map(([symbol,series,has,vw,del,dp])=>{let v=undelta(vw);return{symbol,series,cells:v.map((x,j)=>has===1||has[j]?[null,null,null,null,x,null,del[j],dp[j],null]:null)}})}}
@@ -270,8 +274,8 @@ function addPrices(ds,rows){
 let loading=false;
 async function load(){if(loading)return;loading=true;try{let m=await getJson('latest.json',{cache:'no-cache'});
   if(!dataset||m.v>dataset.v||!dataset.pricesIn){if(dataset&&m.v<dataset.v)m=dataset.meta;
-   let prices=getParts(m,'p');prices.catch(()=>{});
-   if(dataset?.v!==m.v){let d=unpackDays(m,await getParts(m,'d'));d.meta=m;dataset=d;render()}
+   let days=dataset?.v!==m.v?getParts(m,'d'):null,prices=getParts(m,'p');prices.catch(()=>{});
+   if(days){let d=unpackDays(m,await days);d.meta=m;dataset=d;render()}
    addPrices(dataset,await prices);render()}else status()}
  catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}finally{loading=false}}
 ['vw-min','vw-max','dp-min','dp-max','am-min','am-max'].forEach(id=>$(id).addEventListener('input',render));

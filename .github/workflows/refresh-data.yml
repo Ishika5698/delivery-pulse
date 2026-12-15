@@ -20,6 +20,19 @@ jobs:
         run: |
           git config user.name "data-bot"
           git config user.email "data-bot@users.noreply.github.com"
-          git rm -q --ignore-unmatch days.json prices.json   # replaced by latest.json and data/
-          git add -A latest.json data
-          git diff --cached --quiet || git commit -m "Refresh data" && git push
+          git rm -q --ignore-unmatch days.json prices.json
+          git add -A data
+          git commit -m "Refresh data" && git push
+          # latest.json names the commit that holds the new parts, so the page can load them from jsDelivr
+          python3 - <<'PY'
+          import json, subprocess
+          m = json.load(open('latest.json'))
+          m['sha'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          json.dump(m, open('latest.json', 'w'), separators=(',', ':'))
+          PY
+          # ask jsDelivr for each part once so it is ready for the first visitor
+          sha=$(git rev-parse HEAD)
+          v=$(python3 -c "import json;print(json.load(open('latest.json'))['v'])")
+          for f in data/$v-*.json; do curl -sf -o /dev/null -m 20 "https://cdn.jsdelivr.net/gh/${{ github.repository }}@$sha/$f" || true; done
+          git add latest.json
+          git commit -m "Show new data" && git push
