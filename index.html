@@ -25,7 +25,10 @@ thead th{position:sticky;top:0;z-index:2;background:#f6f9f6;color:#5b6a60;font-s
 th.stk,td.stk{position:sticky;left:0;z-index:1;background:#fff;min-width:150px;max-width:150px;text-align:left;border-right:1px solid var(--line)}
 th.rp,td.rp{position:sticky;left:150px;z-index:1;background:#fff;min-width:56px;max-width:56px;text-align:center;font-size:11px;font-weight:700}
 th.cnt,td.cnt{position:sticky;z-index:1;background:#fff;min-width:62px;max-width:62px;text-align:center}td.cnt{font-weight:750;font-size:13px}td.cnt.hot{color:var(--green)}
-th.c1,td.c1{left:206px}th.c2,td.c2{left:268px;border-right:1px solid var(--line)}
+th.c1,td.c1{left:206px}th.c2,td.c2{left:268px}
+th.nm,td.nm{position:sticky;left:330px;z-index:1;background:#fff;min-width:142px;max-width:142px;text-align:center;border-right:1px solid var(--line)}thead th.nm{z-index:3;background:#f6f9f6}
+.nb{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:10.5px}.nb span{padding:2px 4px;text-align:right;white-space:nowrap;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1}.nb span:nth-child(2n){border-right:0;font-weight:700}.nb span:nth-last-child(-n+2){border-bottom:0}.nb .h{color:#b85c0c}.nb .l{color:#0b7a70}
+@media(max-width:720px){th.nm,td.nm{position:static}thead th.nm{position:sticky;left:auto;z-index:2}}
 
 thead th.stk,thead th.rp,thead th.cnt{z-index:3;background:#f6f9f6}
 tbody td{border-bottom:1px solid #edf1ed;padding:3px 4px;vertical-align:middle}tbody tr:hover td{background:#fafcfa}
@@ -208,11 +211,13 @@ function analyse(r,win){
   let dp=c[F.dper];if(dp!=null){dpSum+=dp;dpN++}if(dp>60)delCnt++;
   let am=amtCr(c);if(am!=null)amts.push(am);
   let l=c[F.low]??c[F.close],h=c[F.high]??c[F.close];if(l!=null)lo=Math.min(lo,l);if(h!=null)hi=Math.max(hi,h)}
+ /* Average over the days of (Normal high or low × that day's VWAP); the normals are fixed, so this is normal × average VWAP. */
+ let vws=have.map(c=>c[F.vwap]).filter(v=>v!=null),avgVw=vws.length?vws.reduce((a,b)=>a+b,0)/vws.length:null;
  let avgAmt=amts.length?amts.reduce((a,b)=>a+b,0)/amts.length:null;
  let lastC=[...cells].reverse().find(Boolean);
  let rngPct=(isFinite(lo)&&lo>0&&isFinite(hi))?(hi-lo)/lo*100:null;
  let lr=[...ratios].reverse().find(x=>x!=null);
- return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:delTab(dels)??'included',p70,low,volCnt,delCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
+ return{...r,cells,ratios,avgDp:dpN?dpSum/dpN:null,avgAmt,tab:delTab(dels)??'included',p70,low,avgHigh:avgVw!=null&&p70!=null?p70*avgVw/1e7:null,avgLow:avgVw!=null&&low!=null?low*avgVw/1e7:null,volCnt,delCnt,lo,hi,rngPct,ratio:lr??0,latestDel:lastC?.[F.del]??0,latestVwap:lastC?.[F.vwap]??null}}
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=all.map((d,i)=>i).filter(i=>isTradingDay(all[i]));
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
@@ -238,18 +243,18 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let hidden=dataset.rows.filter(r=>!SERIES.includes(r.series)).length;
  $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
  let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
- $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
- if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+4}">${activeTab==='included'?'Every stock is in one of the delivery tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
+ $('thead').innerHTML=`<tr><th class="stk">Stock · price range</th><th class="rp">Range %<br>${hb('rngPct')}</th><th class="cnt c1">Vol cross abv normal<br>${hb('volCnt')}</th><th class="cnt c2">Del % &gt; 60<br>${hb('delCnt')}</th><th class="nm" title="Top: Normal high (lakh) and the average of Normal high × VWAP ÷ 1 crore. Bottom: the same for Normal low.">Normal high · Avg Cr<br>Normal low · Avg Cr</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
+ if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+5}">${activeTab==='included'?'Every stock is in one of the delivery tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;status();return}
  let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:'no price data';
-  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td>`;
+  html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="rp" title="(High − Low) ÷ Low">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</td><td class="cnt c1 ${r.volCnt?'hot':''}">${r.volCnt}</td><td class="cnt c2 ${r.delCnt?'hot':''}">${r.delCnt}</td><td class="nm"><div class="nb"><span class="h" title="Normal high (L)">${fmtL(r.p70)}</span><span class="h" title="Average of Normal high × VWAP (Cr)">${fmtP(r.avgHigh)}</span><span class="l" title="Normal low (L)">${fmtL(r.low)}</span><span class="l" title="Average of Normal low × VWAP (Cr)">${fmtP(r.avgLow)}</span></div></td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
    let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
    let t=ra==null?'':` title="${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} the 70th-percentile del qty"`;
    html+=`<td><div class="box ${cl}"${t}>`+(px?`<span class="px" title="High">${fmtP(c[F.high])}</span><span class="px" title="Low">${fmtP(c[F.low])}</span><span class="px" title="Close">${fmtP(c[F.close])}</span>`:'')+`<span class="dq ${ra>1?'up':''}" title="Del qty (lakhs): yellow when above Normal high">${fmtL(c[F.del])}</span><span class="dp ${dc}" title="Del % ${fmtP(dp)}">${dp==null?'–':Math.round(dp)}</span><span class="am" title="Del amount (Cr)">${fmtP(amtCr(c))}</span><span class="vw" title="VWAP">${fmtP(c[F.vwap])}</span><span class="nr" title="Normal high: 70th-percentile del qty (L)">${fmtL(r.p70)}</span><span class="nr" title="Normal low: lowest del qty (L)">${fmtL(r.low)}</span></div></td>`}
   html+='</tr>'}
- if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+4}">Showing ${cap} of ${list.length} stocks. <button class="secondary" id="more">Show 300 more</button></td></tr>`;
+ if(list.length>cap)html+=`<tr><td class="empty" colspan="${shownIdx.length+5}">Showing ${cap} of ${list.length} stocks. <button class="secondary" id="more">Show 300 more</button></td></tr>`;
  $('tbody').innerHTML=html;
  status()}
 function status(){let w=dataset.watch||{},s=$('watch-status');s.textContent=(w.status||'')+(dataset.updated?' · updated '+new Date(dataset.updated).toLocaleString('en-IN'):'');s.classList.toggle('watch-error',/Import issue|unavailable|not connected/i.test(w.status||''));if(document.activeElement!==$('watch-path'))$('watch-path').value=w.path||''}
