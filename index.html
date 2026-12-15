@@ -42,7 +42,7 @@ th.day{min-width:142px;text-align:center}
 .box{display:grid;grid-template-columns:repeat(6,1fr);width:136px;margin:0 auto;border:1px solid #c9d3cc;border-left:4px solid #e6ece7;border-radius:5px;overflow:hidden;font-size:10.5px}.box.wide{width:172px}
 .box span{grid-column:span 3;padding:2px 3px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box .px{grid-column:span 2;color:#555;background:#fafafa;border-right:1px solid #dfe5e1;border-bottom:1px solid #dfe5e1;padding:2px 3px}.box .px:nth-child(3){border-right:0}
 .box.high{border-left-color:#7ccf95}.box.very-high{border-left-color:#1f8a4c}
-.box .dq,.box .dp{border-bottom:1px solid #dfe5e1}.box .dq{font-weight:700;color:#14221c;border-right:1px solid #dfe5e1}.box .dq.up{background:#ffe066;color:#5a4500}.box .dp{color:#444}.box .dp.y60{background:#ffe066;font-weight:700}.box .dp.y40{background:#fff4c2}
+.box .dq,.box .dp{border-bottom:1px solid #dfe5e1}.box .dq{font-weight:700;color:#14221c;border-right:1px solid #dfe5e1}.box .dq.up{background:#ffe066;color:#5a4500}.box .dp{color:#444}.box .dp.y60{background:#ffe066;font-weight:700}
 .box .vw{background:#f3ecfb;color:#6b3fa0;font-weight:700;border-right:1px solid #dfe5e1}.box .am{background:#eaf2ff;color:#1d5fbf;font-weight:700}
 .key{display:grid;grid-template-columns:repeat(6,auto);border:1px solid #c9d3cc;border-radius:5px;overflow:hidden;font-size:9.5px;font-weight:650;text-align:center}.key span{grid-column:span 3;padding:2px 8px;white-space:nowrap}.key .p{grid-column:span 2;background:#fafafa;color:#888;border-bottom:1px solid #dfe5e1}
 .box.missing{color:#c3cbc5;display:block;text-align:center;padding:10px 0;border-style:dashed}
@@ -57,8 +57,8 @@ th.day{min-width:142px;text-align:center}
 <div class="stat"><span>Stocks shown</span><strong id="stocks-count">—</strong></div>
 <div class="stat"><span>Latest session</span><strong id="latest-date">—</strong></div>
 <div class="stat"><span>Window starts</span><strong id="oldest-date">—</strong></div>
-<div class="key" title="What each cell in a day box shows"><span class="p">High*</span><span class="p">Low*</span><span class="p">Close*</span><span style="background:#fff;color:#14221c">Del qty (L)</span><span style="background:#fff4c2">Del %</span><span style="background:#f3ecfb;color:#6b3fa0">VWAP</span><span style="background:#eaf2ff;color:#1d5fbf">Amt (Cr)</span></div>
-<div class="legend"><i style="background:#ffe066;color:#5a4500">Del qty above DelAH</i><i style="background:#ffe066">Del % ≥60</i><i style="background:#fff4c2">Del % 40–60</i><i style="border-left:4px solid #7ccf95">Del qty above DelAH</i><i style="border-left:4px solid #1f8a4c">2× DelAH or more</i><i style="color:#888">* High/Low/Close: tick the box</i></div>
+<div class="key" title="What each cell in a day box shows"><span class="p">High*</span><span class="p">Low*</span><span class="p">Close*</span><span style="background:#fff;color:#14221c">Del qty (L)</span><span style="background:#fff;color:#14221c">Del %</span><span style="background:#f3ecfb;color:#6b3fa0">VWAP</span><span style="background:#eaf2ff;color:#1d5fbf">Amt (Cr)</span></div>
+<div class="legend"><i style="background:#ffe066;color:#5a4500">Del qty above DelAH</i><i style="background:#ffe066">Del % ≥60</i><i style="border-left:4px solid #7ccf95">Del qty above DelAH</i><i style="border-left:4px solid #1f8a4c">2× DelAH or more</i><i style="color:#888">* High/Low/Close: tick the box</i></div>
 </header>
 <section class="panel">
 <div class="tabs" id="tabs"></div>
@@ -249,7 +249,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
   let range=isFinite(r.lo)?`₹${n2.format(r.lo)} – ₹${n2.format(r.hi)}`:dataset.pricesIn?'no price data':'loading prices…';
   html+=`<tr><td class="stk"><b data-k="${k}" title="Hover for VWAP / Amt chart · click to show/hide prices">${r.symbol} ${px?'▴':'▾'}</b><span class="meta"><span class="ser">${r.series}</span>${range}</span><button class="mv ${mine.moves[k]?'on':''}" data-s="${esc(k)}" title="Move this stock to another tab">${esc(tabLabel(r.tab))} ▾</button></td><td class="gx"><div class="gr"><span class="rg" title="RANGE">${r.rngPct==null?'–':n2.format(r.rngPct)+'%'}</span><span class="n ${r.volCnt?'hot':''}" title=">VOL">${r.volCnt}</span><span class="d" title="DelAH (L)">${fmtL(r.p70)}</span><span class="d e" title="ValH (Cr)">${fmtP(r.avgHigh)}</span><span class="n b ${r.delCnt?'hot':''}" title=">Del%">${r.delCnt}</span><span class="d b" title="DelAL (L)">${fmtL(r.low)}</span><span class="d b e" title="ValL (Cr)">${fmtP(r.avgLow)}</span></div></td>`;
   for(let j of shownIdx){let c=r.cells[j];if(!c){html+='<td><div class="box missing">—</div></td>';continue}
-   let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':dp>=40?'y40':'';
+   let ra=r.ratios[j],cl=ra>=2?'very-high':ra>1?'high':'',dp=c[F.dper],dc=dp>=60?'y60':'';
    let t=`Del qty ${fmtL(c[F.del])} L · Del % ${dp==null?'–':Math.round(dp)}`+(ra==null?'':` · ${Number.isFinite(ra)?ra.toFixed(2)+'×':'above'} DelAH`);
    html+=`<td><div class="box ${cl} ${px?'wide':''}" title="${t}">`+(px?`<span class="px">${fmtP(c[F.high])}</span><span class="px">${fmtP(c[F.low])}</span><span class="px">${fmtP(c[F.close])}</span>`:'')+`<span class="dq ${ra>1?'up':''}">${fmtL(c[F.del])}</span><span class="dp ${dc}">${dp==null?'–':Math.round(dp)}</span><span class="vw">${fmtP(c[F.vwap])}</span><span class="am">${fmtP(amtCr(c))}</span></div></td>`}
   html+='</tr>'}
