@@ -267,8 +267,12 @@ function unpackDays(d){return{updated:d.updated,watch:d.watch,dates:d.dates,uplo
 function addPrices(ds,p){if(p.updated!==ds.updated||p.rows.length!==ds.rows.length)return false;
  p.rows.forEach((cols,i)=>{let[h,l,c]=cols.map(undelta);ds.rows[i].cells.forEach((x,j)=>{if(x){x[F.high]=h[j];x[F.low]=l[j];x[F.close]=c[j]}})});return ds.pricesIn=true}
 let loading=false;
-async function load(){if(loading)return;loading=true;try{let d=await getJson('days.json');if(dataset?.updated!==d.updated){dataset=unpackDays(d);render()}else status();
-  if(!dataset.pricesIn&&addPrices(dataset,await getJson('prices.json')))render()}
+async function load(){if(loading)return;loading=true;try{let show=d=>{if(!dataset||d.updated>dataset.updated){dataset=unpackDays(d);render()}else status()};
+  show(await getJson('days.json'));
+  if(!dataset.pricesIn){let p=await getJson('prices.json');
+   /* Just after a refresh one file can be newer than the other for a few minutes: fetch the matching version of the older one. */
+   if(p.updated>dataset.updated)show(await getJson('days.json?v='+p.updated));else if(p.updated<dataset.updated)p=await getJson('prices.json?v='+dataset.updated);
+   if(addPrices(dataset,p))render()}}
  catch(e){let s=$('watch-status');s.textContent='Error loading data: '+e.message;s.classList.add('watch-error')}finally{loading=false}}
 ['vw-min','vw-max','dp-min','dp-max','am-min','am-max'].forEach(id=>$(id).addEventListener('input',render));
 $('menu-min').addEventListener('change',()=>{colMin[menuCol]=+$('menu-min').value;render()});
