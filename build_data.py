@@ -25,18 +25,8 @@ def delta(values):
     return out
 
 
-def drop_empty_dates(d):
-    """Weekends and holidays can appear with data for only a stock or two (8 Nov 2026 had one): leave those dates out."""
-    n = [sum(1 for r in d["rows"] if r["cells"][i]) for i in range(len(d["dates"]))]
-    keep = [i for i, x in enumerate(n) if x >= max(n) * 0.2]
-    print(f"{len(keep)} sessions kept, {len(n) - len(keep)} nearly empty dates skipped, latest skipped:", [d["dates"][i] for i in range(len(n)) if i not in keep][-3:])
-    return {**d, "dates": [d["dates"][i] for i in keep],
-            "rows": [{**r, "cells": [r["cells"][i] for i in keep]} for r in d["rows"]]}
-
-
 def build(d, now):
     assert d.get("dates") and d.get("rows"), "no data returned"
-    d = drop_empty_dates(d)
     days, prices = [], []
     for r in d["rows"]:
         if r["series"] not in SERIES:

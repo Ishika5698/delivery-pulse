@@ -83,7 +83,7 @@ th.day{min-width:142px;text-align:center}
  <span class="spacer"></span>
 </div>
 <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Loading…</td></tr></tbody></table></div>
-<div class="foot"><span>Window = last N trading days (weekends, holidays and nearly empty dates skipped). RANGE = (highest HIGH − lowest LOW) ÷ lowest LOW, in %. &gt;VOL = days with del qty above DelAH. &gt;Amount = days with Amt (Cr) above ValH. DelAH / DelAL = normal highest (70th percentile) and lowest del qty, in lakh; ValH / ValL = their average value in Cr. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Delivery tabs: each day's del qty is put in a range (below 75K, 75K–2 lakh, 2–5 lakh, 5–10 lakh, above 10 lakh) and the stock goes to the range with the most days. Included = stocks with no delivery data. Use the button under a stock name to move it to another tab, or tick several stocks and move them together; your moves and Not needed tabs are saved in this browser only. Day box: [High · Low · Close when ticked] / Del qty (L) · Del % / VWAP · Amt (Cr). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
+<div class="foot"><span>Window = last 30 or 60 dates; a date with almost no data, such as 8 Nov, is left out and not replaced, so it can show 29 or 59 days. RANGE = (highest HIGH − lowest LOW) ÷ lowest LOW, in %. &gt;VOL = days with del qty above DelAH. &gt;Amount = days with Amt (Cr) above ValH. DelAH / DelAL = normal highest (70th percentile) and lowest del qty, in lakh; ValH / ValL = their average value in Cr. A box gets a green edge when DEL QTY is above the stock's 70th-percentile DEL QTY in the window (dark ≥2×). Delivery tabs: each day's del qty is put in a range (below 75K, 75K–2 lakh, 2–5 lakh, 5–10 lakh, above 10 lakh) and the stock goes to the range with the most days. Included = stocks with no delivery data. Use the button under a stock name to move it to another tab, or tick several stocks and move them together; your moves and Not needed tabs are saved in this browser only. Day box: [High · Low · Close when ticked] / Del qty (L) · Del % / VWAP · Amt (Cr). Click a stock name to show its prices.</span><span id="upload-info"></span></div>
 </section></main>
 <div id="chart" class="chart"></div><div id="selbar" role="status"><strong id="sel-n"></strong><button type="button" id="sel-move">Move to tab ▾</button><button type="button" class="x" id="sel-clear">Clear</button></div><div id="mvmenu" class="menu"></div><div id="delmenu" class="menu"></div><div id="menu" class="menu"><button data-a="desc">↓ Sort most → least</button><button data-a="asc">↑ Sort least → most</button><hr><label>Show only ≥ <select id="menu-min"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select></label><hr><button data-a="clear">Clear filter &amp; sort</button></div>
 <script>
@@ -120,7 +120,7 @@ const F={open:0,high:1,low:2,close:3,vwap:4,trd:5,del:6,dper:7,amt:8};
 const n2=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}),n0=new Intl.NumberFormat('en-IN',{maximumFractionDigits:0});
 const fmtP=v=>v==null?'–':n2.format(v),fmtL=v=>v==null?'–':n2.format(v/1e5);
 function dateLabel(s){if(!s)return'—';let[y,m,d]=s.split('-');return`${d} ${new Date(+y,+m-1,+d).toLocaleString('en',{month:'short'})}`}
-/* A date counts as a trading session only if a normal number of stocks have data. Weekends and holidays are absent or almost empty (8 Nov 2026 had one stock), so they are skipped. */
+/* A date counts as a trading session only if a normal number of stocks have data. Weekends and holidays are absent or almost empty (8 Nov 2026 had one stock), so they are left out. No earlier day is added in their place: 60 days then shows 59. */
 function sessions(ds){if(!ds.sessions){let n=ds.dates.map(()=>0);for(let r of ds.rows)r.cells.forEach((c,i)=>{if(c)n[i]++});
  let full=Math.max(...n);ds.sessions=ds.dates.map((_,i)=>i).filter(i=>n[i]>=full*0.2)}return ds.sessions}
 function amtCr(c){if(c[F.del]!=null&&c[F.vwap]!=null)return c[F.del]*c[F.vwap]/1e7;return null}
@@ -239,7 +239,7 @@ function analyse(r,win){
 function render(){if(!dataset)return;let all=dataset.dates;
  let trade=sessions(dataset);
  if(!trade.length){$('tbody').innerHTML='<tr><td class="empty">No data yet. Paste your Drive folder link above and click Connect.</td></tr>';status();return}
- let N=+$('days').value,win=trade.slice(-N);curWin=win;
+ let N=+$('days').value,win=all.map((d,i)=>i).slice(-N).filter(i=>trade.includes(i));curWin=win;
  let rows=mergeRows(dataset.rows.filter(r=>seriesOn.has(r.series))).map(r=>analyse(r,win)).filter(r=>r.cells.some(Boolean));
  vwAll=rows.map(r=>r.latestVwap);nnUI();
  let vmin=parseFloat($('vw-min').value),vmax=parseFloat($('vw-max').value);
