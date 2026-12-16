@@ -77,7 +77,7 @@ th.day{min-width:142px;text-align:center}
   <div class="ln"><span>VWAP</span><select id="nn-op" class="input"><option value="above">above</option><option value="below">below</option></select><input id="nn-v" class="input" type="number" min="0" placeholder="e.g. 500"></div>
   <div class="ln"><span>Put in</span><select id="nn-tab" class="input"></select></div>
   <div class="hint" id="nn-hint"></div><button type="button" class="go" id="nn-go" disabled>Not needed</button><div id="nn-list"></div></div></details>
- <select id="sort" class="input"><option value="symbol">Symbol A–Z</option><option value="surge">Latest vs normal ↓</option><option value="latest">Latest del qty ↓</option><option value="cBelowH">C below H ↓</option><option value="cAboveL">C above L ↓</option></select>
+ <select id="sort" class="input"><option value="symbol">Symbol A–Z</option><option value="surge">Latest vs normal ↓</option><option value="latest">Latest del qty ↓</option><option value="cBelowH">C below H ↓</option><option value="cAboveL">C above L ↓</option><option value="avgHigh">ValH ↓</option></select>
  <label class="check"><input type="checkbox" id="filter-above">Latest above normal</label>
  <label class="check"><input type="checkbox" id="show-px">Show High / Low / Close</label>
  <span class="spacer"></span>
@@ -112,7 +112,7 @@ function place(r){let m=mine.moves[r.symbol];if(m)return m;let u=mine.rules.find
 function newTab(name){let label=name.trim(),t=allTabs().find(([,l])=>l.toLowerCase()===label.toLowerCase());if(t){mine.hidden=mine.hidden.filter(h=>h!==t[0]);return t[0]}
  let id='u'+Date.now();mine.tabs.push({id,label});return id}
 function dropTab(id){mine.tabs=mine.tabs.filter(t=>t.id!==id);mine.rules=mine.rules.filter(u=>u.tab!==id);for(let s in mine.moves)if(mine.moves[s]===id)delete mine.moves[s];if(activeTab===id)activeTab=null}
-let rowCap=300,curWin=[],dataset,activeTab=null,visible=[],colMin={volCnt:0,amtCnt:0,cBelowH:0,cAboveL:0},colSort=null,menuCol=null,expanded=new Set();
+let rowCap=300,curWin=[],dataset,activeTab=null,visible=[],colMin={volCnt:0,amtCnt:0,cBelowH:0,cAboveL:0,avgHigh:0},colSort=null,menuCol=null,expanded=new Set();
 let seriesOn=new Set(['EQ','BE']);
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const $=id=>document.getElementById(id);
@@ -252,8 +252,8 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let amOk=r=>(isNaN(amn)||(r.avgAmt!=null&&r.avgAmt>=amn))&&(isNaN(amx)||(r.avgAmt!=null&&r.avgAmt<=amx));
  rows=rows.filter(r=>vwOk(r)&&dpOk(r)&&amOk(r));rows.forEach(r=>{r.auto=r.tab;r.tab=place(r);counts[r.tab]++});if(!activeTab)activeTab=(openTabs().find(([t])=>counts[t])||TABS[0])[0];
  let above=$('filter-above').checked;
- let list=rows.filter(r=>r.tab===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.amtCnt>=colMin.amtCnt&&['cBelowH','cAboveL'].every(k=>!colMin[k]||(r[k]??-1)>=colMin[k]));
- let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,cBelowH:r=>r.cBelowH??-1,cAboveL:r=>r.cAboveL??-1}[m];
+ let list=rows.filter(r=>r.tab===activeTab&&(!above||r.ratio>1)&&r.volCnt>=colMin.volCnt&&r.amtCnt>=colMin.amtCnt&&['cBelowH','cAboveL','avgHigh'].every(k=>!colMin[k]||(r[k]??-1)>=colMin[k]));
+ let m=$('sort').value,by={surge:r=>r.ratio,latest:r=>r.latestDel,cBelowH:r=>r.cBelowH??-1,cAboveL:r=>r.cAboveL??-1,avgHigh:r=>r.avgHigh??-1}[m];
  if(colSort){let f=colSort.col,d=colSort.dir==='asc'?1:-1;list.sort((a,b)=>d*((a[f]??-1)-(b[f]??-1))||a.symbol.localeCompare(b.symbol))}else list.sort((a,b)=>(by?(by(b)-by(a)):0)||a.symbol.localeCompare(b.symbol));
  visible=list;
  $('tabs').innerHTML=openTabs().filter(([t])=>t!=='excluded'||counts[t]||t===activeTab).map(([t,l])=>`<button class="tab ${t===activeTab?'active':''}" data-tab="${t}">${esc(l)}<span>${counts[t]}</span>${t==='included'?'':`<i class="tx" data-x="${t}" title="Delete this tab">×</i>`}</button>`).join('')+(mine.hidden.length?`<button class="tab" id="tab-back">Deleted tabs (${mine.hidden.length}) ▾</button>`:'');tabCounts=counts;
@@ -262,7 +262,7 @@ function render(){if(!dataset)return;let all=dataset.dates;
  let hidden=dataset.hidden;
  $('upload-info').textContent=`${dataset.uploads.length} dates loaded`+(hidden?` · ${hidden} rows hidden (series not EQ/BE/SM/ST)`:'');
  let shownIdx=win.map((_,j)=>j).reverse(),allPx=$('show-px').checked;
- $('thead').innerHTML=`<tr><th class="stk"><label class="pr"><input type="checkbox" class="pk" id="pk-all" title="Select every stock in this tab">Stock · price range</label></th><th class="gx"><div class="gr"><span title="How far the latest close is below the highest high of the selected days: (H − C) ÷ H">C below H ${hb('cBelowH')}</span><span title="Days with del qty above DelAH">&gt;VOL ${hb('volCnt')}</span><span title="DelAH in lakh">DelAH</span><span class="e" title="Average of DelAH × VWAP ÷ 1 crore">ValH</span><span class="b" title="How far the latest close is above the lowest low of the selected days: (C − L) ÷ L">C above L ${hb('cAboveL')}</span><span class="b" title="Days with Amt (Cr) above ValH">&gt;Amount ${hb('amtCnt')}</span><span class="b" title="DelAL in lakh">DelAL</span><span class="b e" title="Average of DelAL × VWAP ÷ 1 crore">ValL</span></div></th><th class="sp" title="VWAP over the selected days, oldest to latest">VWAP line</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
+ $('thead').innerHTML=`<tr><th class="stk"><label class="pr"><input type="checkbox" class="pk" id="pk-all" title="Select every stock in this tab">Stock · price range</label></th><th class="gx"><div class="gr"><span title="How far the latest close is below the highest high of the selected days: (H − C) ÷ H">C below H ${hb('cBelowH')}</span><span title="Days with del qty above DelAH">&gt;VOL ${hb('volCnt')}</span><span title="DelAH in lakh">DelAH</span><span class="e" title="Average of DelAH × VWAP ÷ 1 crore">ValH ${hb('avgHigh')}</span><span class="b" title="How far the latest close is above the lowest low of the selected days: (C − L) ÷ L">C above L ${hb('cAboveL')}</span><span class="b" title="Days with Amt (Cr) above ValH">&gt;Amount ${hb('amtCnt')}</span><span class="b" title="DelAL in lakh">DelAL</span><span class="b e" title="Average of DelAL × VWAP ÷ 1 crore">ValL</span></div></th><th class="sp" title="VWAP over the selected days, oldest to latest">VWAP line</th>${shownIdx.map(j=>`<th class="day">${dateLabel(all[win[j]])}</th>`).join('')}</tr>`;
  if(!list.length){$('tbody').innerHTML=`<tr><td class="empty" colspan="${shownIdx.length+3}">${activeTab==='included'?'Every stock is in one of the delivery tabs.':'No stocks in this tab match.'}${seriesOn.size?'':' Select at least one series.'}</td></tr>`;selUI();status();return}
  let html='',cap=Math.min(list.length,rowCap);
  for(let x=0;x<cap;x++){let r=list[x],k=key(r),px=allPx||expanded.has(k);
